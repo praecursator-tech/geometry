@@ -106,6 +106,19 @@ assert.throws(() => app.parseFormula('sin('));
 assert.throws(() => app.parseFormula('cercle(0, 0, -2)'));
 assert.throws(() => app.parseFormula('x^2 + y^2 = -1'));
 
+app.zoomAt(2, { x: 0, y: 0 });
+assert.equal(app.state.scale, 100);
+assert.equal(app.state.originX, 800);
+assert.equal(app.state.originY, 600);
+app.resetView();
+assert.equal(app.state.scale, 50);
+assert.equal(app.state.originX, 400);
+assert.equal(app.state.originY, 300);
+app.panBy(25, -10);
+assert.equal(app.state.originX, 425);
+assert.equal(app.state.originY, 290);
+app.resetView();
+
 const display = elements['calculator-display'];
 const result = elements['calculator-result'];
 app.handleCalculatorAction('clear');

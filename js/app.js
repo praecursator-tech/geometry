@@ -3,9 +3,13 @@ const state = {
     canvas: null,
     ctx: null,
     scale: 50,
+    minScale: 5,
+    maxScale: 500,
     originX: 400,
     originY: 300,
-    nextId: 1
+    nextId: 1,
+    isPanning: false,
+    lastPointer: null
 };
 
 const colors = ['#2563eb', '#dc2626', '#059669', '#7c3aed', '#ea580c', '#0891b2'];
@@ -25,6 +29,10 @@ function setupEventListeners() {
     const formulaInput = document.getElementById('formula');
     const calculator = document.getElementById('calculator');
     const calculatorDisplay = document.getElementById('calculator-display');
+    const canvas = state.canvas;
+    const zoomInButton = document.getElementById('zoom-in');
+    const zoomOutButton = document.getElementById('zoom-out');
+    const resetViewButton = document.getElementById('reset-view');
 
     addButton.addEventListener('click', addFormula);
     formulaInput.addEventListener('keydown', event => {
@@ -51,6 +59,20 @@ function setupEventListeners() {
             handleCalculatorAction(button.dataset.action);
         }
     });
+    canvas.addEventListener('pointerdown', startPan);
+    canvas.addEventListener('pointermove', pan);
+    canvas.addEventListener('pointerup', stopPan);
+    canvas.addEventListener('pointercancel', stopPan);
+    canvas.addEventListener('wheel', zoomWithWheel, { passive: false });
+    if (zoomInButton) {
+        zoomInButton.addEventListener('click', () => zoomAt(1.25));
+    }
+    if (zoomOutButton) {
+        zoomOutButton.addEventListener('click', () => zoomAt(0.8));
+    }
+    if (resetViewButton) {
+        resetViewButton.addEventListener('click', resetView);
+    }
 }
 
 function addFormula() {
@@ -232,80 +254,129 @@ function drawCanvas() {
     state.elements.filter(element => element.type !== 'function').forEach(element => drawElement(ctx, element));
 }
 
+function getGridStep() {
+    const target = 50 / state.scale;
+    const exponent = Math.floor(Math.log10(target));
+    const fraction = target / Math.pow(10, exponent);
+    let niceFraction = 10;
+    if (fraction <= 1) {
+        niceFraction = 1;
+    } else if (fraction <= 2) {
+        niceFraction = 2;
+    } else if (fraction <= 5) {
+        niceFraction = 5;
+    }
+    return niceFraction * Math.pow(10, exponent);
+}
+
+function getVisibleTicks(min, max, step) {
+    const ticks = [];
+    const first = Math.ceil(min / step);
+    const last = Math.floor(max / step);
+    for (let index = first; index <= last && ticks.length < 200; index += 1) {
+        ticks.push({ index, value: index * step });
+    }
+    return ticks;
+}
+
+function formatTick(value, step) {
+    const decimals = Math.max(0, Math.min(6, Math.ceil(-Math.log10(step))));
+    return String(Number(value.toFixed(decimals)));
+}
+
 function drawGrid(ctx, width, height) {
-    const step = state.scale;
-    const startX = ((state.originX % step) + step) % step;
-    const startY = ((state.originY % step) + step) % step;
+    const step = getGridStep();
+    const xTicks = getVisibleTicks(toMathX(0), toMathX(width), step);
+    const yTicks = getVisibleTicks(toMathY(height), toMathY(0), step);
     ctx.strokeStyle = '#edf0f2';
     ctx.lineWidth = 1;
-    for (let x = startX; x <= width; x += step) {
+    xTicks.forEach(({ value }) => {
+        const x = toCanvasX(value);
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, height);
         ctx.stroke();
-    }
-    for (let y = startY; y <= height; y += step) {
+    });
+    yTicks.forEach(({ value }) => {
+        const y = toCanvasY(value);
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
         ctx.stroke();
-    }
+    });
 }
 
 function drawAxes(ctx, width, height) {
+    const step = getGridStep();
+    const xTicks = getVisibleTicks(toMathX(0), toMathX(width), step);
+    const yTicks = getVisibleTicks(toMathY(height), toMathY(0), step);
+    const xAxisVisible = state.originY >= 0 && state.originY <= height;
+    const yAxisVisible = state.originX >= 0 && state.originX <= width;
+    ctx.save();
     ctx.strokeStyle = '#4a5568';
     ctx.fillStyle = '#4a5568';
     ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(0, state.originY);
-    ctx.lineTo(width, state.originY);
-    ctx.moveTo(state.originX, 0);
-    ctx.lineTo(state.originX, height);
-    ctx.stroke();
-
-    ctx.beginPath();
-    ctx.moveTo(width - 10, state.originY - 5);
-    ctx.lineTo(width, state.originY);
-    ctx.lineTo(width - 10, state.originY + 5);
-    ctx.moveTo(state.originX - 5, 10);
-    ctx.lineTo(state.originX, 0);
-    ctx.lineTo(state.originX + 5, 10);
-    ctx.fill();
-
-    ctx.save();
-    ctx.font = '12px Arial';
-    ctx.fillText('x', width - 18, state.originY - 10);
-    ctx.fillText('y', state.originX + 10, 18);
+    if (xAxisVisible) {
+        ctx.beginPath();
+        ctx.moveTo(0, state.originY);
+        ctx.lineTo(width, state.originY);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(width - 10, state.originY - 5);
+        ctx.lineTo(width, state.originY);
+        ctx.lineTo(width - 10, state.originY + 5);
+        ctx.fill();
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'right';
+        ctx.fillText('x', width - 8, state.originY - 10);
+    }
+    if (yAxisVisible) {
+        ctx.beginPath();
+        ctx.moveTo(state.originX, 0);
+        ctx.lineTo(state.originX, height);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(state.originX - 5, 10);
+        ctx.lineTo(state.originX, 0);
+        ctx.lineTo(state.originX + 5, 10);
+        ctx.fill();
+        ctx.font = '12px Arial';
+        ctx.textAlign = 'left';
+        ctx.fillText('y', state.originX + 10, 18);
+    }
     ctx.font = '10px Arial';
     ctx.fillStyle = '#718096';
-    ctx.textAlign = 'center';
-    const minX = Math.ceil(toMathX(0));
-    const maxX = Math.floor(toMathX(width));
-    for (let value = minX; value <= maxX; value += 1) {
-        if (value === 0) {
-            continue;
-        }
-        const x = toCanvasX(value);
-        ctx.beginPath();
-        ctx.moveTo(x, state.originY - 3);
-        ctx.lineTo(x, state.originY + 3);
-        ctx.stroke();
-        ctx.fillText(String(value), x, state.originY + 16);
-    }
-    const minY = Math.ceil(toMathY(height));
-    const maxY = Math.floor(toMathY(0));
-    for (let value = minY; value <= maxY; value += 1) {
-        if (value === 0) {
-            continue;
-        }
-        const y = toCanvasY(value);
-        ctx.beginPath();
-        ctx.moveTo(state.originX - 3, y);
-        ctx.lineTo(state.originX + 3, y);
-        ctx.stroke();
-        ctx.textAlign = 'left';
-        ctx.fillText(String(value), state.originX + 7, y + 3);
+    if (xAxisVisible) {
         ctx.textAlign = 'center';
+        xTicks.forEach(({ index, value }) => {
+            if (index === 0) {
+                return;
+            }
+            const x = toCanvasX(value);
+            ctx.beginPath();
+            ctx.moveTo(x, state.originY - 3);
+            ctx.lineTo(x, state.originY + 3);
+            ctx.stroke();
+            ctx.fillText(formatTick(value, step), x, state.originY + 16);
+        });
+    }
+    if (yAxisVisible) {
+        yTicks.forEach(({ index, value }) => {
+            if (index === 0) {
+                return;
+            }
+            const y = toCanvasY(value);
+            ctx.beginPath();
+            ctx.moveTo(state.originX - 3, y);
+            ctx.lineTo(state.originX + 3, y);
+            ctx.stroke();
+            ctx.textAlign = 'left';
+            ctx.fillText(formatTick(value, step), state.originX + 7, y + 3);
+        });
+    }
+    if (xAxisVisible && yAxisVisible) {
+        ctx.textAlign = 'right';
+        ctx.fillText('0', state.originX - 7, state.originY + 14);
     }
     ctx.restore();
 }
@@ -324,6 +395,86 @@ function toCanvasX(mathX) {
 
 function toCanvasY(mathY) {
     return state.originY - mathY * state.scale;
+}
+
+function getCanvasPoint(event) {
+    const rect = state.canvas.getBoundingClientRect();
+    const scaleX = rect.width ? state.canvas.width / rect.width : 1;
+    const scaleY = rect.height ? state.canvas.height / rect.height : 1;
+    return {
+        x: (event.clientX - rect.left) * scaleX,
+        y: (event.clientY - rect.top) * scaleY
+    };
+}
+
+function startPan(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) {
+        return;
+    }
+    event.preventDefault();
+    state.isPanning = true;
+    state.lastPointer = getCanvasPoint(event);
+    state.canvas.style.cursor = 'grabbing';
+    if (state.canvas.setPointerCapture) {
+        state.canvas.setPointerCapture(event.pointerId);
+    }
+}
+
+function pan(event) {
+    if (!state.isPanning) {
+        return;
+    }
+    event.preventDefault();
+    const point = getCanvasPoint(event);
+    const previous = state.lastPointer;
+    state.lastPointer = point;
+    panBy(point.x - previous.x, point.y - previous.y);
+}
+
+function stopPan(event) {
+    if (!state.isPanning) {
+        return;
+    }
+    state.isPanning = false;
+    state.lastPointer = null;
+    state.canvas.style.cursor = 'grab';
+    if (state.canvas.hasPointerCapture && state.canvas.hasPointerCapture(event.pointerId)) {
+        state.canvas.releasePointerCapture(event.pointerId);
+    }
+}
+
+function panBy(deltaX, deltaY) {
+    state.originX += deltaX;
+    state.originY += deltaY;
+    drawCanvas();
+}
+
+function zoomAt(factor, point = { x: state.canvas.width / 2, y: state.canvas.height / 2 }) {
+    const nextScale = Math.min(state.maxScale, Math.max(state.minScale, state.scale * factor));
+    if (nextScale === state.scale) {
+        return;
+    }
+    const mathX = toMathX(point.x);
+    const mathY = toMathY(point.y);
+    state.scale = nextScale;
+    state.originX = point.x - mathX * nextScale;
+    state.originY = point.y + mathY * nextScale;
+    drawCanvas();
+}
+
+function zoomWithWheel(event) {
+    event.preventDefault();
+    const factor = Math.max(0.5, Math.min(2, Math.exp(-event.deltaY * 0.001)));
+    zoomAt(factor, getCanvasPoint(event));
+}
+
+function resetView() {
+    state.scale = 50;
+    state.originX = state.canvas.width / 2;
+    state.originY = state.canvas.height / 2;
+    state.isPanning = false;
+    state.lastPointer = null;
+    drawCanvas();
 }
 
 function drawElement(ctx, element) {
@@ -403,6 +554,10 @@ function drawFunction(ctx, element) {
             continue;
         }
         const pixelY = toCanvasY(mathY);
+        if (!Number.isFinite(pixelY)) {
+            previous = null;
+            continue;
+        }
         if (previous && Math.abs(pixelY - previous.y) <= maximumJump) {
             ctx.lineTo(pixelX, pixelY);
         } else {
@@ -496,7 +651,10 @@ window.GeometryApp = {
     parseFormula,
     evaluateCalculator,
     handleCalculatorAction,
-    insertIntoCalculator
+    insertIntoCalculator,
+    panBy,
+    zoomAt,
+    resetView
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

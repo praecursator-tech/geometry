@@ -38,8 +38,14 @@
         </section>
 
         <section id="canvas-container">
-            <h2>Visualisation des fonctions</h2>
-            <canvas id="geometry-canvas" width="800" height="600" aria-label="Canevas de visualisation mathématique"></canvas>
+            <h2>Plan cartésien</h2>
+            <div id="canvas-tools" aria-label="Contrôles de visualisation">
+                <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
+                <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
+                <button type="button" id="reset-view">Recentrer</button>
+            </div>
+            <canvas id="geometry-canvas" width="800" height="600" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
+            <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
         </section>
 
         <section id="elements-list">
