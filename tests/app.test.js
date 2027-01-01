@@ -1,0 +1,134 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const expressions = require('../js/expression.js');
+
+const operations = [];
+const context2d = new Proxy({}, {
+    get(target, property) {
+        if (property in target) {
+            return target[property];
+        }
+        return (...args) => operations.push([property, ...args]);
+    },
+    set(target, property, value) {
+        target[property] = value;
+        return true;
+    }
+});
+
+function createInput(value = '') {
+    return {
+        value,
+        selectionStart: value.length,
+        selectionEnd: value.length,
+        focus() {},
+        setSelectionRange(start, end) {
+            this.selectionStart = start;
+            this.selectionEnd = end;
+        }
+    };
+}
+
+function createList() {
+    return {
+        children: [],
+        replaceChildren() {
+            this.children = [];
+        },
+        appendChild(child) {
+            this.children.push(child);
+        }
+    };
+}
+
+function createElement() {
+    return {
+        children: [],
+        style: {},
+        textContent: '',
+        append(...children) {
+            this.children.push(...children);
+        },
+        addEventListener() {},
+        setAttribute() {}
+    };
+}
+
+const elements = {
+    'calculator-display': createInput(),
+    'calculator-result': { textContent: '' },
+    formula: createInput(),
+    'form-error': { textContent: '' },
+    elements: createList()
+};
+const document = {
+    addEventListener() {},
+    getElementById(id) {
+        return elements[id];
+    },
+    createElement
+};
+const browserWindow = { GeometryExpression: expressions };
+const context = vm.createContext({ window: browserWindow, document, console });
+vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
+const app = browserWindow.GeometryApp;
+app.state.canvas = { width: 800, height: 600 };
+app.state.ctx = context2d;
+
+const functionElement = app.parseFormula('sin(x)');
+assert.equal(functionElement.type, 'function');
+assert.ok(Math.abs(functionElement.evaluate(0)) < 1e-9);
+
+const lineElement = app.parseFormula('y = 2x + 1');
+assert.equal(lineElement.type, 'function');
+assert.equal(lineElement.evaluate(3), 7);
+
+const pointElement = app.parseFormula('(3, 4)');
+assert.equal(pointElement.type, 'point');
+assert.equal(pointElement.x, 3);
+assert.equal(pointElement.y, 4);
+
+const circleElement = app.parseFormula('cercle(0, 0, 5)');
+assert.equal(circleElement.type, 'circle');
+assert.equal(circleElement.r, 5);
+
+const verticalElement = app.parseFormula('x = 3');
+assert.equal(verticalElement.type, 'vline');
+assert.equal(verticalElement.x, 3);
+
+app.state.elements.push(functionElement, lineElement, pointElement, circleElement, verticalElement);
+app.drawCanvas();
+assert.ok(operations.some(operation => operation[0] === 'lineTo'));
+assert.ok(operations.some(operation => operation[0] === 'arc'));
+
+assert.throws(() => app.parseFormula('sin('));
+assert.throws(() => app.parseFormula('cercle(0, 0, -2)'));
+assert.throws(() => app.parseFormula('x^2 + y^2 = -1'));
+
+const display = elements['calculator-display'];
+const result = elements['calculator-result'];
+app.handleCalculatorAction('clear');
+for (const token of ['2', '+', '3', '*', '4']) {
+    app.insertIntoCalculator(token);
+}
+assert.equal(display.value, '2+3*4');
+app.evaluateCalculator();
+assert.equal(result.textContent, '= 14');
+
+app.handleCalculatorAction('clear');
+for (const token of ['x', '^', '2']) {
+    app.insertIntoCalculator(token);
+}
+const elementCount = app.state.elements.length;
+app.handleCalculatorAction('plot');
+assert.equal(app.state.elements.length, elementCount + 1);
+assert.equal(app.state.elements.at(-1).expression, 'x^2');
+assert.equal(result.textContent, 'Élément ajouté au canevas.');
+
+app.handleCalculatorAction('clear');
+app.insertIntoCalculator('x');
+app.evaluateCalculator();
+assert.match(result.textContent, /Tracer/);
+
+console.log('Canvas, formula and calculator tests passed');

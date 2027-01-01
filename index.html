@@ -9,32 +9,34 @@
 <body>
     <header>
         <h1>Geometry</h1>
-        <p>Modeliseur Géométrique</p>
+        <p>Modeliseur de fonctions et de figures géométriques</p>
     </header>
 
     <main>
         <section id="controls">
             <h2>Contrôles</h2>
             <div id="formula-input">
-                <label for="formula">Formule :</label>
-                <input type="text" id="formula" placeholder="Ex: cercle(0, 0, 5)">
-                <button id="add-btn">Ajouter</button>
+                <label for="formula">Fonction ou élément :</label>
+                <input type="text" id="formula" placeholder="Ex: sin(x) ou cercle(0, 0, 5)" autocomplete="off">
+                <button type="button" id="add-btn">Tracer / Ajouter</button>
             </div>
+            <p id="form-error" class="error" role="alert"></p>
             <div id="examples">
                 <h3>Exemples :</h3>
                 <ul>
-                    <li><code>(3, 4)</code> — Point</li>
-                    <li><code>cercle(0, 0, 5)</code> — Cercle</li>
-                    <li><code>y = 2x + 1</code> — Droite</li>
-                    <li><code>x = 3</code> — Droite verticale</li>
-                    <li><code>x^2 + y^2 = 25</code> — Cercle à l'origine</li>
+                    <li><code>sin(x)</code> — fonction</li>
+                    <li><code>x^2 - 4</code> — fonction</li>
+                    <li><code>y = 2x + 1</code> — droite</li>
+                    <li><code>(3, 4)</code> — point</li>
+                    <li><code>cercle(0, 0, 5)</code> — cercle</li>
+                    <li><code>x = 3</code> — droite verticale</li>
                 </ul>
             </div>
         </section>
 
         <section id="canvas-container">
-            <h2>Canevas</h2>
-            <canvas id="geometry-canvas" width="800" height="600"></canvas>
+            <h2>Visualisation des fonctions</h2>
+            <canvas id="geometry-canvas" width="800" height="600" aria-label="Canevas de visualisation mathématique"></canvas>
         </section>
 
         <section id="elements-list">
@@ -43,6 +45,64 @@
         </section>
     </main>
 
+    <section id="calculator" aria-labelledby="calculator-title">
+        <div class="calculator-header">
+            <h2 id="calculator-title">Calculatrice avancée</h2>
+            <span>Angles en radians</span>
+        </div>
+        <label for="calculator-display">Expression</label>
+        <input type="text" id="calculator-display" placeholder="Ex: sin(pi/2) + sqrt(16)" autocomplete="off">
+        <p id="calculator-result" role="status"></p>
+        <div id="calculator-keypad">
+            <button type="button" data-action="clear">C</button>
+            <button type="button" data-action="backspace" aria-label="Effacer le dernier caractère">⌫</button>
+            <button type="button" data-insert="(">(</button>
+            <button type="button" data-insert=")">)</button>
+            <button type="button" data-insert="/">÷</button>
+
+            <button type="button" data-insert="7">7</button>
+            <button type="button" data-insert="8">8</button>
+            <button type="button" data-insert="9">9</button>
+            <button type="button" data-insert="*">×</button>
+            <button type="button" data-insert="^">^</button>
+
+            <button type="button" data-insert="4">4</button>
+            <button type="button" data-insert="5">5</button>
+            <button type="button" data-insert="6">6</button>
+            <button type="button" data-insert="-">−</button>
+            <button type="button" data-insert="%">%</button>
+
+            <button type="button" data-insert="1">1</button>
+            <button type="button" data-insert="2">2</button>
+            <button type="button" data-insert="3">3</button>
+            <button type="button" data-insert="+">+</button>
+            <button type="button" data-insert="pi">π</button>
+
+            <button type="button" data-insert="0">0</button>
+            <button type="button" data-insert=".">.</button>
+            <button type="button" data-insert="x">x</button>
+            <button type="button" data-insert="e">e</button>
+            <button type="button" data-action="evaluate">=</button>
+
+            <button type="button" data-insert="sin(">sin</button>
+            <button type="button" data-insert="cos(">cos</button>
+            <button type="button" data-insert="tan(">tan</button>
+            <button type="button" data-insert="ln(">ln</button>
+            <button type="button" data-insert="log(">log</button>
+
+            <button type="button" data-insert="sqrt(">√</button>
+            <button type="button" data-insert="abs(">abs</button>
+            <button type="button" data-insert="exp(">exp</button>
+            <button type="button" data-insert="pow(">pow</button>
+            <button type="button" data-insert="^2">x²</button>
+        </div>
+        <div class="calculator-actions">
+            <button type="button" data-action="evaluate">Calculer</button>
+            <button type="button" data-action="plot">Tracer / Ajouter</button>
+        </div>
+    </section>
+
+    <script src="js/expression.js"></script>
     <script src="js/app.js"></script>
 </body>
 </html>

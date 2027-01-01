@@ -1,160 +1,223 @@
-// Geometry - Modeliseur Géométrique
-// Logique principale de l'application
-
-// État de l'application
 const state = {
     elements: [],
     canvas: null,
     ctx: null,
-    scale: 50, // pixels par unité
-    originX: 400, // centre horizontal du canevas
-    originY: 300 // centre vertical du canevas
+    scale: 50,
+    originX: 400,
+    originY: 300,
+    nextId: 1
 };
 
-// Initialisation quand le DOM est chargé
-document.addEventListener('DOMContentLoaded', () => {
-    initializeApp();
-});
+const colors = ['#2563eb', '#dc2626', '#059669', '#7c3aed', '#ea580c', '#0891b2'];
+
+document.addEventListener('DOMContentLoaded', initializeApp);
 
 function initializeApp() {
-    // Récupérer le canvas
     state.canvas = document.getElementById('geometry-canvas');
     state.ctx = state.canvas.getContext('2d');
-
-    // Configurer les event listeners
     setupEventListeners();
-
-    // Dessiner le canevas initial
+    updateElementsList();
     drawCanvas();
 }
 
 function setupEventListeners() {
-    const addBtn = document.getElementById('add-btn');
+    const addButton = document.getElementById('add-btn');
     const formulaInput = document.getElementById('formula');
+    const calculator = document.getElementById('calculator');
+    const calculatorDisplay = document.getElementById('calculator-display');
 
-    addBtn.addEventListener('click', addFormula);
-    formulaInput.addEventListener('keypress', (e) => {
-        if (e.key === 'Enter') {
+    addButton.addEventListener('click', addFormula);
+    formulaInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
             addFormula();
+        }
+    });
+    calculatorDisplay.addEventListener('keydown', event => {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            evaluateCalculator();
+        }
+    });
+    calculator.addEventListener('click', event => {
+        const button = event.target.closest('button');
+        if (!button) {
+            return;
+        }
+        if (button.dataset.insert) {
+            insertIntoCalculator(button.dataset.insert);
+        }
+        if (button.dataset.action) {
+            handleCalculatorAction(button.dataset.action);
         }
     });
 }
 
 function addFormula() {
     const formulaInput = document.getElementById('formula');
+    const errorElement = document.getElementById('form-error');
     const formula = formulaInput.value.trim();
-
-    if (formula) {
+    errorElement.textContent = '';
+    if (!formula) {
+        errorElement.textContent = 'Saisissez une fonction ou un élément géométrique.';
+        return false;
+    }
+    try {
         const element = parseFormula(formula);
-        if (element) {
-            state.elements.push(element);
-            updateElementsList();
-            drawCanvas();
-            formulaInput.value = '';
-        } else {
-            alert('Format de formule non reconnu. Examples:\n- Point: (3, 4)\n- Ligne: y = 2x + 1\n- Cercle: cercle(0, 0, 5)');
-        }
+        state.elements.push(element);
+        formulaInput.value = '';
+        updateElementsList();
+        drawCanvas();
+        return true;
+    } catch (error) {
+        errorElement.textContent = error.message;
+        return false;
     }
 }
 
-// Parser une formule géométrique
+function createElement(type, formula, properties = {}) {
+    const id = state.nextId;
+    state.nextId += 1;
+    return {
+        id,
+        type,
+        formula,
+        color: colors[(id - 1) % colors.length],
+        ...properties
+    };
+}
+
 function parseFormula(formula) {
-    const id = Date.now() + Math.random();
-    
-    // Format: (x, y) pour un point
-    const pointMatch = formula.match(/^\(\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*\)$/);
-    if (pointMatch) {
-        return {
-            id,
-            type: 'point',
-            formula,
-            x: parseFloat(pointMatch[1]),
-            y: parseFloat(pointMatch[2]),
-            color: '#e74c3c'
-        };
+    const source = String(formula).trim();
+    if (!source) {
+        throw new Error('Expression vide.');
     }
-    
-    // Format: cercle(cx, cy, r)
-    const circleMatch = formula.match(/^cercle\(\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*,\s*(-?\d+\.?\d*)\s*\)$/i);
+
+    if (source.startsWith('(') && source.endsWith(')')) {
+        const args = splitTopLevel(source.slice(1, -1));
+        if (args.length === 2) {
+            return createElement('point', source, {
+                x: parseNumericArgument(args[0]),
+                y: parseNumericArgument(args[1])
+            });
+        }
+    }
+
+    const circleMatch = source.match(/^cercle\s*\((.*)\)$/i);
     if (circleMatch) {
-        return {
-            id,
-            type: 'circle',
-            formula,
-            cx: parseFloat(circleMatch[1]),
-            cy: parseFloat(circleMatch[2]),
-            r: parseFloat(circleMatch[3]),
-            color: '#3498db'
-        };
+        const args = splitTopLevel(circleMatch[1]);
+        if (args.length !== 3) {
+            throw new Error('Un cercle attend trois paramètres : cercle(cx, cy, r).');
+        }
+        const radius = parseNumericArgument(args[2]);
+        if (radius < 0) {
+            throw new Error('Le rayon d’un cercle doit être positif.');
+        }
+        return createElement('circle', source, {
+            cx: parseNumericArgument(args[0]),
+            cy: parseNumericArgument(args[1]),
+            r: radius
+        });
     }
-    
-    // Format: y = ax + b (ligne)
-    const lineMatch = formula.match(/^y\s*=\s*(-?\d+\.?\d*)\s*\*?\s*x\s*([+-]\s*\d+\.?\d*)?$/);
-    if (lineMatch) {
-        const a = parseFloat(lineMatch[1]);
-        const b = lineMatch[2] ? parseFloat(lineMatch[2].replace(/\s/g, '')) : 0;
-        return {
-            id,
-            type: 'line',
-            formula,
-            a,
-            b,
-            color: '#2ecc71'
-        };
-    }
-    
-    // Format: x = a (ligne verticale)
-    const verticalLineMatch = formula.match(/^x\s*=\s*(-?\d+\.?\d*)$/);
-    if (verticalLineMatch) {
-        return {
-            id,
-            type: 'vline',
-            formula,
-            x: parseFloat(verticalLineMatch[1]),
-            color: '#2ecc71'
-        };
-    }
-    
-    // Format: x² + y² = r² (cercle centré à l'origine)
-    const originCircleMatch = formula.match(/^x\^?2?\s*\+\s*y\^?2?\s*=\s*(-?\d+\.?\d*)$/i);
+
+    const normalized = source.replace(/²/g, '^2').replace(/\s+/g, '');
+    const originCircleMatch = normalized.match(/^x\^2\+y\^2=(.+)$/i);
     if (originCircleMatch) {
-        const rSquared = parseFloat(originCircleMatch[1]);
-        return {
-            id,
-            type: 'circle',
-            formula,
+        const radiusSquared = parseNumericArgument(originCircleMatch[1]);
+        if (radiusSquared < 0) {
+            throw new Error('Le membre de droite d’un cercle doit être positif.');
+        }
+        return createElement('circle', source, {
             cx: 0,
             cy: 0,
-            r: Math.sqrt(rSquared),
-            color: '#3498db'
-        };
+            r: Math.sqrt(radiusSquared)
+        });
     }
-    
-    return null;
+
+    const verticalLineMatch = source.match(/^x\s*=\s*(.+)$/i);
+    if (verticalLineMatch) {
+        return createElement('vline', source, {
+            x: parseNumericArgument(verticalLineMatch[1])
+        });
+    }
+
+    const functionMatch = source.match(/^(?:y|f\s*\(\s*x\s*\))\s*=\s*(.+)$/i);
+    const expression = functionMatch ? functionMatch[1] : source;
+    const compiled = window.GeometryExpression.compile(expression);
+    return createElement('function', source, {
+        expression,
+        evaluate: compiled.evaluate,
+        hasVariable: compiled.hasVariable
+    });
+}
+
+function splitTopLevel(input) {
+    const parts = [];
+    let depth = 0;
+    let start = 0;
+    for (let index = 0; index < input.length; index += 1) {
+        const char = input[index];
+        if (char === '(') {
+            depth += 1;
+        } else if (char === ')') {
+            depth -= 1;
+            if (depth < 0) {
+                throw new Error('Parenthèses déséquilibrées.');
+            }
+        } else if (char === ',' && depth === 0) {
+            parts.push(input.slice(start, index).trim());
+            start = index + 1;
+        }
+    }
+    if (depth !== 0) {
+        throw new Error('Parenthèses déséquilibrées.');
+    }
+    parts.push(input.slice(start).trim());
+    if (parts.some(part => !part)) {
+        throw new Error('Argument vide.');
+    }
+    return parts;
+}
+
+function parseNumericArgument(expression) {
+    const compiled = window.GeometryExpression.compile(expression);
+    if (compiled.hasVariable) {
+        throw new Error('Une valeur numérique est attendue.');
+    }
+    const value = compiled.evaluate(0);
+    if (!Number.isFinite(value)) {
+        throw new Error('La valeur numérique est invalide.');
+    }
+    return value;
 }
 
 function updateElementsList() {
     const elementsList = document.getElementById('elements');
-    elementsList.innerHTML = '';
-    
+    elementsList.replaceChildren();
+    if (!state.elements.length) {
+        const emptyItem = document.createElement('li');
+        emptyItem.className = 'empty';
+        emptyItem.textContent = 'Aucun élément';
+        elementsList.appendChild(emptyItem);
+        return;
+    }
     state.elements.forEach(element => {
-        const li = document.createElement('li');
-        li.textContent = element.formula;
-        li.style.color = element.color;
-        
-        // Bouton supprimer
-        const deleteBtn = document.createElement('button');
-        deleteBtn.textContent = '×';
-        deleteBtn.style.cssText = 'float:right;background:none;border:none;color:#e74c3c;cursor:pointer;font-size:1.2rem;';
-        deleteBtn.onclick = () => removeElement(element.id);
-        li.appendChild(deleteBtn);
-        
-        elementsList.appendChild(li);
+        const item = document.createElement('li');
+        const label = document.createElement('span');
+        label.textContent = element.formula;
+        label.style.color = element.color;
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.textContent = '×';
+        deleteButton.setAttribute('aria-label', `Supprimer ${element.formula}`);
+        deleteButton.addEventListener('click', () => removeElement(element.id));
+        item.append(label, deleteButton);
+        elementsList.appendChild(item);
     });
 }
 
 function removeElement(id) {
-    state.elements = state.elements.filter(e => e.id !== id);
+    state.elements = state.elements.filter(element => element.id !== id);
     updateElementsList();
     drawCanvas();
 }
@@ -162,38 +225,26 @@ function removeElement(id) {
 function drawCanvas() {
     const ctx = state.ctx;
     const canvas = state.canvas;
-    
-    // Effacer le canevas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    
-    // Dessiner la grille
     drawGrid(ctx, canvas.width, canvas.height);
-    
-    // Dessiner les axes
     drawAxes(ctx, canvas.width, canvas.height);
-    
-    // Dessiner les éléments
-    state.elements.forEach(element => {
-        drawElement(ctx, element);
-    });
+    state.elements.filter(element => element.type === 'function').forEach(element => drawElement(ctx, element));
+    state.elements.filter(element => element.type !== 'function').forEach(element => drawElement(ctx, element));
 }
 
 function drawGrid(ctx, width, height) {
-    ctx.strokeStyle = '#f0f0f0';
-    ctx.lineWidth = 1;
-    
     const step = state.scale;
-    
-    // Lignes verticales
-    for (let x = state.originX % step; x < width; x += step) {
+    const startX = ((state.originX % step) + step) % step;
+    const startY = ((state.originY % step) + step) % step;
+    ctx.strokeStyle = '#edf0f2';
+    ctx.lineWidth = 1;
+    for (let x = startX; x <= width; x += step) {
         ctx.beginPath();
         ctx.moveTo(x, 0);
         ctx.lineTo(x, height);
         ctx.stroke();
     }
-    
-    // Lignes horizontales
-    for (let y = state.originY % step; y < height; y += step) {
+    for (let y = startY; y <= height; y += step) {
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(width, y);
@@ -202,73 +253,63 @@ function drawGrid(ctx, width, height) {
 }
 
 function drawAxes(ctx, width, height) {
-    ctx.strokeStyle = '#333';
-    ctx.lineWidth = 2;
-    
-    // Axe horizontal (x)
+    ctx.strokeStyle = '#4a5568';
+    ctx.fillStyle = '#4a5568';
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(0, state.originY);
     ctx.lineTo(width, state.originY);
-    ctx.stroke();
-    
-    // Axe vertical (y)
-    ctx.beginPath();
     ctx.moveTo(state.originX, 0);
     ctx.lineTo(state.originX, height);
     ctx.stroke();
-    
-    // Flèches
-    ctx.fillStyle = '#333';
-    
-    // Flèche axe x
+
     ctx.beginPath();
     ctx.moveTo(width - 10, state.originY - 5);
     ctx.lineTo(width, state.originY);
     ctx.lineTo(width - 10, state.originY + 5);
-    ctx.fill();
-    
-    // Flèche axe y
-    ctx.beginPath();
     ctx.moveTo(state.originX - 5, 10);
     ctx.lineTo(state.originX, 0);
     ctx.lineTo(state.originX + 5, 10);
     ctx.fill();
-    
-    // Labels des axes
-    ctx.font = '14px Arial';
-    ctx.fillText('x', width - 20, state.originY - 10);
-    ctx.fillText('y', state.originX + 10, 20);
-    
-    // Graduations
+
+    ctx.save();
+    ctx.font = '12px Arial';
+    ctx.fillText('x', width - 18, state.originY - 10);
+    ctx.fillText('y', state.originX + 10, 18);
     ctx.font = '10px Arial';
-    ctx.fillStyle = '#666';
-    
-    for (let i = -8; i <= 8; i++) {
-        if (i === 0) continue;
-        
-        // Graduations axe x
-        const x = state.originX + i * state.scale;
-        if (x > 0 && x < width) {
-            ctx.beginPath();
-            ctx.moveTo(x, state.originY - 3);
-            ctx.lineTo(x, state.originY + 3);
-            ctx.stroke();
-            ctx.fillText(i.toString(), x - 5, state.originY + 15);
+    ctx.fillStyle = '#718096';
+    ctx.textAlign = 'center';
+    const minX = Math.ceil(toMathX(0));
+    const maxX = Math.floor(toMathX(width));
+    for (let value = minX; value <= maxX; value += 1) {
+        if (value === 0) {
+            continue;
         }
-        
-        // Graduations axe y
-        const y = state.originY - i * state.scale;
-        if (y > 0 && y < height) {
-            ctx.beginPath();
-            ctx.moveTo(state.originX - 3, y);
-            ctx.lineTo(state.originX + 3, y);
-            ctx.stroke();
-            ctx.fillText(i.toString(), state.originX + 8, y + 3);
-        }
+        const x = toCanvasX(value);
+        ctx.beginPath();
+        ctx.moveTo(x, state.originY - 3);
+        ctx.lineTo(x, state.originY + 3);
+        ctx.stroke();
+        ctx.fillText(String(value), x, state.originY + 16);
     }
+    const minY = Math.ceil(toMathY(height));
+    const maxY = Math.floor(toMathY(0));
+    for (let value = minY; value <= maxY; value += 1) {
+        if (value === 0) {
+            continue;
+        }
+        const y = toCanvasY(value);
+        ctx.beginPath();
+        ctx.moveTo(state.originX - 3, y);
+        ctx.lineTo(state.originX + 3, y);
+        ctx.stroke();
+        ctx.textAlign = 'left';
+        ctx.fillText(String(value), state.originX + 7, y + 3);
+        ctx.textAlign = 'center';
+    }
+    ctx.restore();
 }
 
-// Conversion coordonnées canvas -> coordonnées mathématiques
 function toMathX(canvasX) {
     return (canvasX - state.originX) / state.scale;
 }
@@ -277,7 +318,6 @@ function toMathY(canvasY) {
     return (state.originY - canvasY) / state.scale;
 }
 
-// Conversion coordonnées mathématiques -> coordonnées canvas
 function toCanvasX(mathX) {
     return state.originX + mathX * state.scale;
 }
@@ -287,10 +327,6 @@ function toCanvasY(mathY) {
 }
 
 function drawElement(ctx, element) {
-    ctx.strokeStyle = element.color;
-    ctx.fillStyle = element.color;
-    ctx.lineWidth = 2;
-    
     switch (element.type) {
         case 'point':
             drawPoint(ctx, element);
@@ -298,11 +334,11 @@ function drawElement(ctx, element) {
         case 'circle':
             drawCircle(ctx, element);
             break;
-        case 'line':
-            drawLine(ctx, element);
-            break;
         case 'vline':
             drawVerticalLine(ctx, element);
+            break;
+        case 'function':
+            drawFunction(ctx, element);
             break;
     }
 }
@@ -310,12 +346,10 @@ function drawElement(ctx, element) {
 function drawPoint(ctx, point) {
     const x = toCanvasX(point.x);
     const y = toCanvasY(point.y);
-    
+    ctx.fillStyle = point.color;
     ctx.beginPath();
     ctx.arc(x, y, 5, 0, 2 * Math.PI);
     ctx.fill();
-    
-    // Label
     ctx.font = '12px Arial';
     ctx.fillText(`(${point.x}, ${point.y})`, x + 10, y - 10);
 }
@@ -323,45 +357,144 @@ function drawPoint(ctx, point) {
 function drawCircle(ctx, circle) {
     const x = toCanvasX(circle.cx);
     const y = toCanvasY(circle.cy);
-    const r = circle.r * state.scale;
-    
+    const radius = circle.r * state.scale;
+    ctx.strokeStyle = circle.color;
+    ctx.fillStyle = circle.color;
+    ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.arc(x, y, r, 0, 2 * Math.PI);
+    ctx.arc(x, y, radius, 0, 2 * Math.PI);
     ctx.stroke();
-    
-    // Centre
     ctx.beginPath();
     ctx.arc(x, y, 3, 0, 2 * Math.PI);
     ctx.fill();
 }
 
-function drawLine(ctx, line) {
-    // y = ax + b
-    // Dessiner sur toute la largeur du canevas
-    const x1 = toMathX(0);
-    const x2 = toMathX(state.canvas.width);
-    const y1 = line.a * x1 + line.b;
-    const y2 = line.a * x2 + line.b;
-    
-    ctx.beginPath();
-    ctx.moveTo(0, toCanvasY(y1));
-    ctx.lineTo(state.canvas.width, toCanvasY(y2));
-    ctx.stroke();
-}
-
-function drawVerticalLine(ctx, vline) {
-    const x = toCanvasX(vline.x);
-    
+function drawVerticalLine(ctx, line) {
+    const x = toCanvasX(line.x);
+    ctx.strokeStyle = line.color;
+    ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, state.canvas.height);
     ctx.stroke();
 }
 
-// Exporter des fonctions pour une utilisation externe si nécessaire
+function drawFunction(ctx, element) {
+    const width = state.canvas.width;
+    const height = state.canvas.height;
+    const maximumJump = height * 2;
+    let previous = null;
+    ctx.save();
+    ctx.strokeStyle = element.color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    for (let pixelX = 0; pixelX <= width; pixelX += 1) {
+        const mathX = toMathX(pixelX);
+        let mathY;
+        try {
+            mathY = element.evaluate(mathX);
+        } catch {
+            previous = null;
+            continue;
+        }
+        if (!Number.isFinite(mathY)) {
+            previous = null;
+            continue;
+        }
+        const pixelY = toCanvasY(mathY);
+        if (previous && Math.abs(pixelY - previous.y) <= maximumJump) {
+            ctx.lineTo(pixelX, pixelY);
+        } else {
+            ctx.moveTo(pixelX, pixelY);
+        }
+        previous = { x: pixelX, y: pixelY };
+    }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function insertIntoCalculator(token) {
+    const display = document.getElementById('calculator-display');
+    const start = display.selectionStart === null ? display.value.length : display.selectionStart;
+    const end = display.selectionEnd === null ? start : display.selectionEnd;
+    display.value = display.value.slice(0, start) + token + display.value.slice(end);
+    const cursor = start + token.length;
+    display.focus();
+    display.setSelectionRange(cursor, cursor);
+    document.getElementById('calculator-result').textContent = '';
+}
+
+function handleCalculatorAction(action) {
+    const display = document.getElementById('calculator-display');
+    const result = document.getElementById('calculator-result');
+    if (action === 'clear') {
+        display.value = '';
+        result.textContent = '';
+        display.focus();
+        return;
+    }
+    if (action === 'backspace') {
+        const start = display.selectionStart === null ? display.value.length : display.selectionStart;
+        const end = display.selectionEnd === null ? start : display.selectionEnd;
+        if (start !== end) {
+            display.value = display.value.slice(0, start) + display.value.slice(end);
+            display.setSelectionRange(start, start);
+        } else if (start > 0) {
+            display.value = display.value.slice(0, start - 1) + display.value.slice(start);
+            display.setSelectionRange(start - 1, start - 1);
+        }
+        result.textContent = '';
+        display.focus();
+        return;
+    }
+    if (action === 'evaluate') {
+        evaluateCalculator();
+        return;
+    }
+    if (action === 'plot') {
+        const formulaInput = document.getElementById('formula');
+        formulaInput.value = display.value;
+        result.textContent = '';
+        if (addFormula()) {
+            result.textContent = 'Élément ajouté au canevas.';
+        }
+    }
+}
+
+function evaluateCalculator() {
+    const display = document.getElementById('calculator-display');
+    const result = document.getElementById('calculator-result');
+    try {
+        const compiled = window.GeometryExpression.compile(display.value);
+        if (compiled.hasVariable) {
+            throw new Error('Utilisez « Tracer » pour une expression contenant x.');
+        }
+        const value = compiled.evaluate(0);
+        if (!Number.isFinite(value)) {
+            throw new Error('Le résultat n’est pas fini.');
+        }
+        result.textContent = `= ${formatNumber(value)}`;
+    } catch (error) {
+        result.textContent = error.message;
+    }
+}
+
+function formatNumber(value) {
+    const normalized = Object.is(value, -0) ? 0 : value;
+    const absolute = Math.abs(normalized);
+    if (absolute >= 1e12 || (absolute > 0 && absolute < 1e-6)) {
+        return normalized.toExponential(6);
+    }
+    return String(Number(normalized.toFixed(10)));
+}
+
 window.GeometryApp = {
     state,
     addFormula,
     drawCanvas,
-    parseFormula
+    parseFormula,
+    evaluateCalculator,
+    handleCalculatorAction,
+    insertIntoCalculator
 };
