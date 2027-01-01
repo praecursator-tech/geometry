@@ -1,0 +1,15 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+
+const index = fs.readFileSync(`${__dirname}/../index.html`, 'utf8');
+const worker = fs.readFileSync(`${__dirname}/../sw.js`, 'utf8');
+
+for (const asset of ['css/style.css', 'js/expression.js', 'js/app.js']) {
+    assert.ok(index.includes(`${asset}?v=2`), `${asset} must be versioned`);
+}
+assert.match(index, /Cache-Control" content="no-cache, no-store, must-revalidate"/);
+assert.match(worker, /cache: 'no-cache'/);
+assert.match(worker, /skipWaiting/);
+assert.match(worker, /clients\.claim/);
+
+console.log('Cache tests passed');
