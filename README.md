@@ -17,6 +17,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Calculatrice avancée avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
+- Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
 
 ## Syntaxe
 
@@ -38,6 +39,7 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 
 ```
 ├── index.html           # Page principale et clavier
+├── sw.js                # Revalidation réseau du service worker
 ├── css/
 │   └── style.css        # Styles
 ├── js/
@@ -45,7 +47,8 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 │   └── app.js           # Canevas et interactions
 ├── tests/
 │   ├── expression.test.js
-│   └── app.test.js
+│   ├── app.test.js
+│   └── cache.test.js
 └── README.md
 ```
 
@@ -55,9 +58,15 @@ Ouvrez `index.html` dans un navigateur. Saisissez une fonction dans le champ pri
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
+## Cache
+
+Les assets sont référencés avec `?v=2`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+
 ## Tests
 
 ```bash
 node tests/expression.test.js
 node tests/app.test.js
+node tests/cache.test.js
+node --check sw.js
 ```
