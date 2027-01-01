@@ -13,7 +13,8 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Points : `(3, 4)`
 - Cercles : `cercle(0, 0, 5)` ou `x^2 + y^2 = 25`
 - Droites verticales : `x = 3`
-- Canevas avec grille, axes gradués et gestion des discontinuités
+- Plan cartésien avec grille adaptive, axes gradués et gestion des discontinuités
+- Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Calculatrice avancée avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
@@ -57,6 +58,8 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 Ouvrez `index.html` dans un navigateur. Saisissez une fonction dans le champ principal ou utilisez le clavier de la calculatrice, puis cliquez sur **Tracer / Ajouter**.
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
+
+Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
 ## Cache
 
