@@ -1,42 +1,63 @@
 # Geometry
 
-Un modeliseur géométrique inspiré de GeoGebra, avec une interface minimaliste.
+Un modeliseur de fonctions et de figures géométriques inspiré de GeoGebra, avec une interface minimaliste.
 
 ## Description
 
-Application web permettant de créer des figures géométriques à partir de formules et équations, avec une interface épurée et basique.
+Application web sans dépendance permettant de tracer des fonctions mathématiques et de créer des figures géométriques à partir de formules.
 
 ## Fonctionnalités
 
-- **Points** : `(x, y)` — ex: `(3, 4)`
-- **Cercles** : `cercle(cx, cy, r)` — ex: `cercle(0, 0, 5)`
-- **Cercles à l'origine** : `x^2 + y^2 = r^2` — ex: `x^2 + y^2 = 25`
-- **Droites** : `y = ax + b` — ex: `y = 2x + 1`
-- **Droites verticales** : `x = a` — ex: `x = 3`
+- Tracé de fonctions en `x` : `sin(x)`, `x^2 - 4`, `exp(x)`, `sqrt(x + 5)`…
+- Équations de fonctions : `y = 2x + 1` ou `f(x) = sin(x)`
+- Points : `(3, 4)`
+- Cercles : `cercle(0, 0, 5)` ou `x^2 + y^2 = 25`
+- Droites verticales : `x = 3`
+- Canevas avec grille, axes gradués et gestion des discontinuités
+- Calculatrice avancée avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
+- Liste des éléments avec suppression individuelle
+- Parseur d’expressions sans `eval`
+
+## Syntaxe
+
+Les angles des fonctions trigonométriques sont en radians. Utilisez le point comme séparateur décimal.
+
+| Expression | Résultat |
+|------------|----------|
+| `sin(x)` | Courbe de sinus |
+| `x^2 - 4` | Parabole |
+| `y = 2x + 1` | Droite de pente 2 |
+| `(3, 4)` | Point en (3, 4) |
+| `cercle(0, 0, 5)` | Cercle centré à l’origine, rayon 5 |
+| `x^2 + y^2 = 25` | Cercle à l’origine, rayon 5 |
+| `x = -2` | Droite verticale passant par x = -2 |
+
+Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), les constantes `pi` et `e`, ainsi que les fonctions `sin`, `cos`, `tan`, `asin`, `acos`, `atan`, `sqrt`, `ln`, `log`, `abs`, `exp`, `floor`, `ceil`, `round` et `pow`.
 
 ## Structure
 
 ```
-├── index.html      # Page principale
+├── index.html           # Page principale et clavier
 ├── css/
-│   └── style.css   # Styles
+│   └── style.css        # Styles
 ├── js/
-│   └── app.js      # Logique JavaScript
+│   ├── expression.js    # Parseur et évaluateur d’expressions
+│   └── app.js           # Canevas et interactions
+├── tests/
+│   ├── expression.test.js
+│   └── app.test.js
 └── README.md
 ```
 
-## Getting Started
+## Utilisation
 
-Ouvrez simplement `index.html` dans votre navigateur.
+Ouvrez `index.html` dans un navigateur. Saisissez une fonction dans le champ principal ou utilisez le clavier de la calculatrice, puis cliquez sur **Tracer / Ajouter**.
 
-## Examples
+Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Essayez ces formules dans le champ de saisie :
+## Tests
 
-| Formule | Résultat |
-|---------|----------|
-| `(3, 4)` | Point en (3, 4) |
-| `cercle(0, 0, 5)` | Cercle centré à l'origine, rayon 5 |
-| `y = 2x + 1` | Droite de pente 2, ordonnée à l'origine 1 |
-| `x = -2` | Droite verticale passant par x = -2 |
-| `x^2 + y^2 = 16` | Cercle à l'origine, rayon 4 |
+```bash
+node tests/expression.test.js
+node tests/app.test.js
+```
