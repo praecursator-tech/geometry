@@ -1,4 +1,4 @@
-const CACHE_NAME = 'geometry-v16';
+const CACHE_NAME = 'geometry-v17';
 const INDEX_URL = new URL('./index.html', self.location.href).href;
 
 self.addEventListener('install', event => {

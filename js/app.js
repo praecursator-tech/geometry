@@ -22,6 +22,57 @@ const state = {
 
 const colors = ['#2563eb', '#dc2626', '#059669', '#7c3aed', '#ea580c', '#0891b2'];
 
+function formatMath(value) {
+    if (value === null || value === undefined) {
+        return '';
+    }
+    const exponentCharacters = {
+        '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴',
+        '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹',
+        '-': '⁻', '+': '⁺', '/': '⁄', '.': '·',
+        a: 'ᵃ', b: 'ᵇ', d: 'ᵈ', e: 'ᵉ', g: 'ᵍ', i: 'ⁱ', j: 'ʲ',
+        k: 'ᵏ', m: 'ᵐ', n: 'ⁿ', o: 'ᵒ', p: 'ᵖ', r: 'ʳ', s: 'ˢ',
+        t: 'ᵗ', u: 'ᵘ', v: 'ᵛ', w: 'ʷ', x: 'ˣ', y: 'ʸ', z: 'ᶻ',
+        θ: 'ᶿ', '₁': '₁', '₂': '₂', '₃': '₃'
+    };
+    const formatExponent = exponent => {
+        const normalized = exponent.replace(/\s/g, '').replace(/−/g, '-');
+        const characters = normalized.split('').map(character => exponentCharacters[character]);
+        return characters.every(character => character !== undefined)
+            ? characters.join('')
+            : `^(${exponent})`;
+    };
+    let text = String(value)
+        .replace(/\\Large/g, '')
+        .replace(/\\left/g, '')
+        .replace(/\\right/g, '')
+        .replace(/\\cosh/g, 'cosh')
+        .replace(/\\sinh/g, 'sinh')
+        .replace(/\\tanh/g, 'tanh')
+        .replace(/\\cos/g, 'cos')
+        .replace(/\\sin/g, 'sin')
+        .replace(/\\tan/g, 'tan')
+        .replace(/\\cot/g, 'cot')
+        .replace(/\\sec/g, 'sec')
+        .replace(/\\exp/g, 'exp')
+        .replace(/\\log/g, 'log')
+        .replace(/\\ln/g, 'ln')
+        .replace(/\\sqrt/g, '√');
+    for (let index = 0; index < 3; index += 1) {
+        text = text.replace(/\\?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1/$2)');
+    }
+    text = text
+        .replace(/\^\{([^{}]+)\}/g, (match, exponent) => formatExponent(exponent))
+        .replace(/\^\(([^()]*)\)/g, (match, exponent) => formatExponent(exponent))
+        .replace(/\^(-?\d+)/g, (match, exponent) => formatExponent(exponent))
+        .replace(/\^([A-Za-z])/g, (match, exponent) => exponentCharacters[exponent] || match)
+        .replace(/\\/g, '')
+        .replace(/[{}]/g, '')
+        .replace(/[ \t]+/g, ' ')
+        .trim();
+    return text;
+}
+
 document.addEventListener('DOMContentLoaded', initializeApp);
 
 function initializeApp() {
@@ -80,6 +131,10 @@ function setupEventListeners() {
     const closeDocumentationButton = document.getElementById('close-documentation');
     if (closeDocumentationButton) {
         closeDocumentationButton.addEventListener('click', hideModelDocumentation);
+    }
+    const closeVisualizationButton = document.getElementById('close-model-visualization');
+    if (closeVisualizationButton) {
+        closeVisualizationButton.addEventListener('click', hideModelVisualization);
     }
     const genreViewButton = document.getElementById('gallery-view-genre');
     const nameViewButton = document.getElementById('gallery-view-name');
@@ -229,16 +284,44 @@ function setGalleryView(view) {
     if (nameIndex) {
         nameIndex.hidden = state.galleryView !== 'name';
     }
+    const gallery = document.getElementById('model-gallery');
+    if (gallery) {
+        gallery.hidden = state.galleryView === 'name';
+    }
     renderModelGallery();
 }
 
 function renderModelGallery() {
     if (state.galleryView === 'genre') {
+        const gallery = document.getElementById('model-gallery');
+        if (gallery) {
+            gallery.hidden = false;
+        }
         renderEngineGallery();
         return;
     }
+    const gallery = document.getElementById('model-gallery');
+    if (gallery) {
+        gallery.replaceChildren();
+        gallery.hidden = true;
+    }
     renderNameIndex();
-    renderNameGallery();
+}
+
+function openEnginePreset(engineId, presetId) {
+    const api = window.GeometryCurveEngines;
+    if (!api || !api.getEngine(engineId) || !api.getPreset(engineId, presetId)) {
+        return;
+    }
+    state.engineOpen[engineId] = true;
+    state.enginePreset[engineId] = presetId;
+    state.engineParameters[engineId] = api.getPresetParameters(engineId, presetId);
+    setGalleryView('genre');
+    selectModel(presetId);
+    const card = document.querySelector(`details[data-engine-id="${engineId}"]`);
+    if (card && card.scrollIntoView) {
+        card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
 }
 
 function renderNameIndex() {
@@ -248,37 +331,93 @@ function renderNameIndex() {
         return;
     }
     container.replaceChildren();
+    const allEntries = api.getFunctionIndex();
+    const selectedFamilies = window.GeometryMacTutorModels ? getSelectedMacTutorFamilies() : [];
+    const entries = allEntries.filter(entry => entry.kind !== 'mactutor' || selectedFamilies.includes(entry.family));
     const title = document.createElement('h5');
-    title.textContent = 'Index alphabétique des 63 courbes MacTutor';
+    title.textContent = `Index alphabétique des ${allEntries.length} fonctions`;
     const list = document.createElement('div');
     list.className = 'name-index-list';
-    api.getNameIndex().forEach(entry => {
+    entries.forEach(entry => {
         const item = document.createElement('div');
         item.className = 'name-index-item';
         const button = document.createElement('button');
         button.type = 'button';
         button.className = 'name-index-link';
         button.textContent = `${entry.name} → ${entry.engineId} · ${entry.engineName}`;
-        button.addEventListener('click', () => selectModel(entry.id));
+        button.addEventListener('click', () => openEnginePreset(entry.engineId, entry.id));
         const parameters = document.createElement('small');
-        parameters.textContent = Object.entries(api.getPresetParameters(entry.engineId, entry.id))
+        const values = api.getPresetParameters(entry.engineId, entry.id);
+        parameters.textContent = Object.entries(values)
             .map(([name, value]) => `${name}=${value}`)
             .join(', ');
-        const source = document.createElement('a');
-        source.href = entry.source;
-        source.target = '_blank';
-        source.rel = 'noopener noreferrer';
-        source.textContent = 'MacTutor · CC BY-SA 4.0';
-        item.append(button, parameters, source);
+        const kind = document.createElement('small');
+        kind.textContent = entry.kind === 'mactutor' ? 'Preset MacTutor' : 'Modèle interactif';
+        item.append(button, parameters, kind);
+        const formula = window.GeometryModels.getFormula(entry.id);
+        if (formula) {
+            const equation = document.createElement('small');
+            equation.className = 'name-index-formula';
+            equation.textContent = formatMath(formula);
+            item.append(equation);
+        }
+        if (entry.memberships.length > 1) {
+            const memberships = document.createElement('small');
+            memberships.textContent = `Moteurs : ${entry.memberships.join(', ')}`;
+            item.append(memberships);
+        }
+        if (entry.source) {
+            const source = document.createElement('a');
+            source.href = entry.source;
+            source.target = '_blank';
+            source.rel = 'noopener noreferrer';
+            source.textContent = 'MacTutor · CC BY-SA 4.0';
+            item.append(source);
+        }
         list.append(item);
     });
     container.append(title, list);
+    const count = document.getElementById('model-gallery-count');
+    if (count) {
+        count.textContent = `${entries.length} fonctions affichées · ${allEntries.length} fonctions au total`;
+    }
+    const empty = document.getElementById('model-gallery-empty');
+    if (empty) {
+        empty.hidden = entries.length > 0;
+    }
 }
 
 function getEngineValues(engine) {
     const api = window.GeometryCurveEngines;
     const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
     return state.engineParameters[engine.id] || api.getPresetParameters(engine.id, presetId);
+}
+
+function substituteEquationParameters(formula, values) {
+    let text = formula || '';
+    Object.entries(values || {}).forEach(([name, value]) => {
+        const variants = new Set([name, name.replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3')]);
+        variants.forEach(variant => {
+            const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            const expression = new RegExp(`(^|[^A-Za-z0-9_])${escaped}(?=$|[^A-Za-z0-9_])`, 'g');
+            text = text.replace(expression, (match, prefix) => `${prefix}${formatNumber(Number(value))}`);
+        });
+    });
+    return text;
+}
+
+function updateEngineEquation(engine) {
+    const element = document.querySelector(`[data-engine-equation="${engine.id}"]`);
+    if (!element) {
+        return;
+    }
+    const api = window.GeometryCurveEngines;
+    const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
+    const values = getEngineValues(engine);
+    const equation = api.getEngineEquation(engine.id, presetId, values);
+    element.textContent = equation
+        ? `Équation tracée : ${formatMath(substituteEquationParameters(equation, values))}`
+        : 'Équation générique du moteur.';
 }
 
 function drawEnginePreview(canvas, engine) {
@@ -308,6 +447,7 @@ function updateEnginePreset(engine, preset) {
     if (preview) {
         drawEnginePreview(preview, engine);
     }
+    updateEngineEquation(engine);
 }
 
 function renderEngineGallery() {
@@ -320,6 +460,7 @@ function renderEngineGallery() {
     api.engines.forEach(engine => {
         const details = document.createElement('details');
         details.className = 'engine-card';
+        details.dataset.engineId = engine.id;
         details.open = Boolean(state.engineOpen[engine.id]);
         details.addEventListener('toggle', () => {
             state.engineOpen[engine.id] = details.open;
@@ -335,6 +476,9 @@ function renderEngineGallery() {
         content.className = 'engine-content';
         const description = document.createElement('p');
         description.textContent = engine.description;
+        const equation = document.createElement('p');
+        equation.className = 'engine-equation';
+        equation.dataset.engineEquation = engine.id;
         const preview = document.createElement('canvas');
         preview.width = 320;
         preview.height = 180;
@@ -353,6 +497,7 @@ function renderEngineGallery() {
             const { input, output } = createParameterSlider(definition, state.engineParameters[engine.id][definition.name] ?? definition.value, () => {
                 state.engineParameters[engine.id][definition.name] = Number(input.value);
                 drawEnginePreview(preview, engine);
+                updateEngineEquation(engine);
             });
             input.dataset.engineId = engine.id;
             input.dataset.engineParameter = definition.name;
@@ -390,14 +535,15 @@ function renderEngineGallery() {
             animateButton.addEventListener('click', () => animateEngine(engine));
             actions.append(animateButton);
         }
-        content.append(description, preview, fields, presetList, actions);
+        content.append(description, equation, preview, fields, presetList, actions);
         details.append(summary, content);
         gallery.append(details);
         drawEnginePreview(preview, engine);
+        updateEngineEquation(engine);
     });
     const count = document.getElementById('model-gallery-count');
     if (count) {
-        count.textContent = '7 moteurs · 63 presets MacTutor · 20 modèles interactifs';
+        count.textContent = `${api.engines.length} moteurs · ${api.stats.macTutorPresets} presets MacTutor · ${api.stats.interactiveModels} modèles interactifs`;
     }
     const empty = document.getElementById('model-gallery-empty');
     if (empty) {
@@ -442,6 +588,7 @@ function animateEngine(engine) {
             color: '#ea580c'
         };
         drawCanvas();
+        updateEngineEquation(engine);
         if (progress < 1) {
             state.animationFrame = request(step);
         } else if (segment < sequence.length - 2) {
@@ -523,7 +670,7 @@ function createMacTutorEquationBlock(equation) {
     block.append(meta);
     if (equation.tex.length) {
         const code = document.createElement('code');
-        code.textContent = equation.tex.join(', ');
+        code.textContent = formatMath(equation.tex.join(', '));
         block.append(code);
     } else {
         const note = document.createElement('p');
@@ -628,6 +775,38 @@ function hideModelDocumentation() {
     }
 }
 
+function hideModelVisualization() {
+    const panel = document.getElementById('model-visualization');
+    if (panel) {
+        panel.hidden = true;
+    }
+}
+
+function updateModelVisualization(model = null, values = null) {
+    if (!state.selectedModelId) {
+        return;
+    }
+    const selectedModel = model || window.GeometryModels.getModel(state.selectedModelId);
+    if (!selectedModel) {
+        return;
+    }
+    const panel = document.getElementById('model-visualization');
+    const canvas = document.getElementById('model-preview');
+    const equationElement = document.getElementById('model-effective-equation');
+    if (!panel || !canvas || !equationElement) {
+        return;
+    }
+    const currentValues = values || getSelectedModelParameters();
+    drawPointsIcon(canvas, window.GeometryModels.sampleModel(selectedModel.id, currentValues, 500));
+    const formula = window.GeometryModels.getFormula(selectedModel.id)
+        || (selectedModel.equation && selectedModel.equation.tex.join(', '))
+        || '';
+    equationElement.textContent = formula
+        ? `Équation avec les paramètres actuels : ${formatMath(substituteEquationParameters(formula, currentValues))}`
+        : 'Aucune équation affichée sur cette fiche.';
+    panel.hidden = false;
+}
+
 function selectModel(id, parameters = null, elementId = null) {
     const model = window.GeometryModels.getModel(id);
     if (!model) {
@@ -647,7 +826,7 @@ function selectModel(id, parameters = null, elementId = null) {
     variable.textContent = `Variable liée : ${model.variable}`;
     const formulaReminder = document.createElement('span');
     formulaReminder.className = 'model-formula-reminder';
-    formulaReminder.textContent = window.GeometryModels.getFormula(model.id);
+    formulaReminder.textContent = formatMath(window.GeometryModels.getFormula(model.id));
     variable.appendChild(formulaReminder);
     const fields = document.createElement('div');
     fields.className = 'model-parameter-fields';
@@ -703,15 +882,16 @@ function updateSelectedModelIcon() {
     if (!state.selectedModelId) {
         return;
     }
-    const card = document.querySelector(`.model-card[data-model-id="${state.selectedModelId}"]`);
-    if (!card) {
-        return;
-    }
     const model = window.GeometryModels.getModel(state.selectedModelId);
     if (!model) {
         return;
     }
-    drawModelIcon(card.querySelector('canvas'), model, getSelectedModelParameters());
+    const values = getSelectedModelParameters();
+    updateModelVisualization(model, values);
+    const card = document.querySelector(`.model-card[data-model-id="${state.selectedModelId}"]`);
+    if (card) {
+        drawModelIcon(card.querySelector('canvas'), model, values);
+    }
 }
 
 function updateEditedModel(resolution = 1200) {
@@ -925,7 +1105,9 @@ function parseNumericArgument(expression) {
 }
 
 function getElementLabel(element) {
-    return element.description ? `${element.formula} — ${element.description}` : element.formula;
+    return element.description
+        ? `${formatMath(element.formula)} — ${formatMath(element.description)}`
+        : formatMath(element.formula);
 }
 
 function updateElementsList() {
@@ -945,12 +1127,12 @@ function updateElementsList() {
         label.style.color = element.color;
         const name = document.createElement('span');
         name.className = 'element-name';
-        name.textContent = element.formula;
+        name.textContent = formatMath(element.formula);
         label.append(name);
         if (element.description) {
             const description = document.createElement('span');
             description.className = 'element-formula';
-            description.textContent = element.description;
+            description.textContent = formatMath(element.description);
             label.append(description);
         }
         if (element.type === 'model') {
@@ -1444,6 +1626,11 @@ window.GeometryApp = {
     createParameterSlider,
     showModelDocumentation,
     hideModelDocumentation,
+    hideModelVisualization,
+    updateModelVisualization,
+    substituteEquationParameters,
+    formatMath,
+    openEnginePreset,
     initializeModelGallery,
     renderModelGallery,
     renderEngineGallery,

@@ -233,6 +233,12 @@ section h2 {
     font-size: 0.68rem;
 }
 
+.name-index-item .name-index-formula {
+    color: #475569;
+    font-family: 'Courier New', monospace;
+    overflow-wrap: anywhere;
+}
+
 .engine-card {
     grid-column: 1 / -1;
     background: #f8fafc;
@@ -495,6 +501,43 @@ section h2 {
 
 #model-documentation[hidden] {
     display: none;
+}
+
+#model-gallery[hidden],
+#model-visualization[hidden] {
+    display: none;
+}
+
+#model-visualization {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+#model-preview {
+    display: block;
+    width: 100%;
+    max-width: 480px;
+    height: auto;
+    margin-top: 0.5rem;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 4px;
+}
+
+#model-effective-equation,
+.engine-equation {
+    color: #475569;
+    font-family: 'Courier New', monospace;
+    font-size: 0.8rem;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.site-copyright {
+    margin-top: 1rem;
+    color: #64748b;
+    font-size: 0.8rem;
 }
 
 .documentation-header {
