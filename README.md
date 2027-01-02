@@ -20,7 +20,8 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Vue par genre : 7 moteurs génériques avec curseurs, équations tracées, aperçus et presets repliables ; vue par nom : index alphabétique unique des 83 fonctions, sans galerie dupliquée
 - 63 presets MacTutor et 20 modèles interactifs restent traçables, soit 83 fonctions uniques ; une équation de travail est affichée par preset lorsqu’elle est disponible dans la source
 - Transitions animées par interpolation des paramètres sur les moteurs A, B et G, avec les échantillonneurs de référence par défaut
-- Un aperçu refermable sous le canevas visualise le modèle sélectionné et affiche son équation avec les paramètres actuels
+- Un aperçu refermable au-dessus du canevas visualise le modèle sélectionné et affiche son équation avec les paramètres actuels, notamment dès le haut de la page sur mobile
+- La version du cache est affichée à côté du nom du site pour vérifier le rechargement
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -75,7 +76,7 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, la vue **Par genre** présente les 7 moteurs génériques avec leurs curseurs, l’équation tracée, leur aperçu et leurs presets repliables. La vue **Par nom** fournit un index alphabétique unique des 83 fonctions : chaque entrée indique son moteur, ses paramètres et, pour MacTutor, son lien sous CC BY-SA 4.0. Choisir une entrée ouvre directement le moteur et le preset correspondants. Choisissez un preset, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle** ou **Tracer le preset**. Les moteurs A, B et G proposent aussi **Animer la transition** pour interpoler visuellement les paramètres. Vous pouvez cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; son aperçu, son équation effective et sa documentation historique s’ouvrent sous le canevas et se referment avec la croix rouge.
+Dans la galerie **Modèles 2D**, la vue **Par genre** présente les 7 moteurs génériques avec leurs curseurs, l’équation tracée, leur aperçu et leurs presets repliables. La vue **Par nom** fournit un index alphabétique unique des 83 fonctions : chaque entrée indique son moteur, ses paramètres et, pour MacTutor, son lien sous CC BY-SA 4.0. Choisir une entrée ouvre directement le moteur et le preset correspondants. Choisissez un preset, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle** ou **Tracer le preset**. Les moteurs A, B et G proposent aussi **Animer la transition** pour interpoler visuellement les paramètres. Vous pouvez cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; son aperçu et son équation effective s’ouvrent au-dessus du canevas, sa documentation historique sous le canevas, et les panneaux se referment avec la croix rouge.
 
 Décompte vérifiable : 7 moteurs, 63 presets MacTutor et 20 modèles interactifs, soit 83 fonctions uniques traçables. La vue par nom est uniquement un index de ces 83 fonctions et ne duplique pas la galerie par moteurs. La fiche Tschirnhaus’s Cubic reste sans équation affichée, conformément à sa page source.
 
@@ -93,7 +94,7 @@ Les équations et les noms des courbes MacTutor de la galerie sont issus de [Mac
 
 ## Cache
 
-Les assets sont référencés avec `?v=17`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=18`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 

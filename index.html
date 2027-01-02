@@ -7,11 +7,11 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=17">
+    <link rel="stylesheet" href="css/style.css?v=18">
 </head>
 <body>
     <header>
-        <h1>Geometry</h1>
+        <h1>Geometry <span id="cache-version" class="cache-version">Cache v18</span></h1>
         <p>Modeliseur de fonctions et de figures géométriques</p>
     </header>
 
@@ -101,13 +101,6 @@
 
         <section id="canvas-container">
             <h2>Plan cartésien</h2>
-            <div id="canvas-tools" aria-label="Contrôles de visualisation">
-                <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
-                <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
-                <button type="button" id="reset-view">Recentrer</button>
-            </div>
-            <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
-            <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
             <div id="model-visualization" role="region" aria-labelledby="model-visualization-title" hidden>
                 <div class="documentation-header">
                     <h3 id="model-visualization-title">Aperçu du modèle</h3>
@@ -116,6 +109,13 @@
                 <canvas id="model-preview" width="480" height="260" aria-label="Aperçu de la courbe du modèle avec les paramètres actuels"></canvas>
                 <p id="model-effective-equation"></p>
             </div>
+            <div id="canvas-tools" aria-label="Contrôles de visualisation">
+                <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
+                <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
+                <button type="button" id="reset-view">Recentrer</button>
+            </div>
+            <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
+            <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
             <div id="model-documentation" role="region" aria-labelledby="documentation-title" hidden>
                 <div class="documentation-header">
                     <h3 id="documentation-title">Documentation du modèle</h3>
@@ -145,11 +145,11 @@
         <p class="site-copyright">© Praecursator - Tristan Mermoud — Vibe Coding</p>
     </footer>
 
-    <script src="js/expression.js?v=17"></script>
-    <script src="js/models.js?v=17"></script>
-    <script src="js/mactutor.js?v=17"></script>
-    <script src="js/mactutor-models.js?v=17"></script>
-    <script src="js/engines.js?v=17"></script>
-    <script src="js/app.js?v=17"></script>
+    <script src="js/expression.js?v=18"></script>
+    <script src="js/models.js?v=18"></script>
+    <script src="js/mactutor.js?v=18"></script>
+    <script src="js/mactutor-models.js?v=18"></script>
+    <script src="js/engines.js?v=18"></script>
+    <script src="js/app.js?v=18"></script>
 </body>
 </html>
