@@ -17,8 +17,9 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
-- Galerie en arbres de courbes : 72 modèles moteurs et 83 fonctions traçables, avec 11 variantes MacTutor imbriquées dans leurs modèles moteurs
-- Une seule équation fonctionnelle est choisie et affichée par variante MacTutor, avec ses paramètres, son icône, ses filtres et son lien source
+- Vue par genre : 7 moteurs génériques avec curseurs, aperçus et presets repliables ; vue par nom : index alphabétique des 63 courbes MacTutor
+- 63 presets MacTutor et 20 modèles interactifs restent traçables, soit 83 fonctions uniques ; une équation de travail est affichée par preset lorsqu’elle est disponible dans la source
+- Transitions animées par interpolation des paramètres sur les moteurs A, B et G, avec les échantillonneurs de référence par défaut
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -54,12 +55,14 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 │   ├── models.js        # Échantillonneurs des 20 modèles 2D interactifs
 │   ├── mactutor.js      # Données MacTutor et familles d’équations
 │   ├── mactutor-models.js # Échantillonneurs des 63 variantes MacTutor et leurs arbres
-│   └── app.js           # Canevas, galerie unifiée et interactions
+│   ├── engines.js       # 7 moteurs génériques, presets, index et interpolation
+│   └── app.js           # Canevas, vues genre/nom et interactions
 ├── tests/
 │   ├── expression.test.js
 │   ├── models.test.js
 │   ├── mactutor.test.js
 │   ├── mactutor-models.test.js
+│   ├── engines.test.js
 │   ├── app.test.js
 │   └── cache.test.js
 └── README.md
@@ -71,7 +74,9 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, choisissez un modèle interactif, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Les cases à cocher filtrent les courbes MacTutor selon leur équation de travail cartésienne, paramétrique, polaire ou autre ; les modèles d’origine restent visibles. Les 63 variantes MacTutor sont traçables : sélectionnez-en une, ajustez ses paramètres, puis cliquez sur **Tracer le modèle**. Les 11 doublons de fonctions sont regroupés dans des arbres repliables : le modèle moteur d’origine et chaque variante MacTutor conservent leur propre équation, leurs paramètres, leur icône et leur tracé. Les autres courbes MacTutor restent des cartes indépendantes. Une seule équation et le lien source restent affichés dans le panneau du modèle. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
+Dans la galerie **Modèles 2D**, la vue **Par genre** présente les 7 moteurs génériques avec leurs curseurs, leur aperçu et leurs presets repliables. La vue **Par nom** fournit un index alphabétique des 63 courbes MacTutor : chaque entrée indique son moteur, ses paramètres et son lien MacTutor sous CC BY-SA 4.0. Choisissez un preset, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle** ou **Tracer le preset**. Les moteurs A, B et G proposent aussi **Animer la transition** pour interpoler visuellement les paramètres. Les 11 doublons de fonctions restent regroupés dans des arbres dans la vue par nom. Vous pouvez cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre sous le canevas et se referme avec la croix rouge.
+
+Décompte vérifiable : 7 moteurs, 63 presets MacTutor et 20 modèles interactifs, soit 83 fonctions uniques traçables. La vue par nom affiche 72 nœuds de galerie (20 modèles d’origine + 52 presets MacTutor indépendants), les 11 autres variantes étant imbriquées dans les arbres. La fiche Tschirnhaus’s Cubic reste sans équation affichée, conformément à sa page source.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -85,7 +90,7 @@ Les équations et les noms des courbes MacTutor de la galerie sont issus de [Mac
 
 ## Cache
 
-Les assets sont référencés avec `?v=14`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=15`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
@@ -94,11 +99,13 @@ node tests/expression.test.js
 node tests/models.test.js
 node tests/mactutor.test.js
 node tests/mactutor-models.test.js
+node tests/engines.test.js
 node tests/app.test.js
 node tests/cache.test.js
 node --check js/models.js
 node --check js/mactutor.js
 node --check js/mactutor-models.js
+node --check js/engines.js
 node --check js/app.js
 node --check sw.js
 ```

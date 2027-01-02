@@ -10,6 +10,11 @@ const state = {
     nextId: 1,
     selectedModelId: null,
     editingElementId: null,
+    galleryView: 'genre',
+    engineParameters: {},
+    enginePreset: {},
+    enginePreview: null,
+    animationFrame: null,
     isPanning: false,
     lastPointer: null
 };
@@ -74,6 +79,14 @@ function setupEventListeners() {
     const closeDocumentationButton = document.getElementById('close-documentation');
     if (closeDocumentationButton) {
         closeDocumentationButton.addEventListener('click', hideModelDocumentation);
+    }
+    const genreViewButton = document.getElementById('gallery-view-genre');
+    const nameViewButton = document.getElementById('gallery-view-name');
+    if (genreViewButton) {
+        genreViewButton.addEventListener('click', () => setGalleryView('genre'));
+    }
+    if (nameViewButton) {
+        nameViewButton.addEventListener('click', () => setGalleryView('name'));
     }
 }
 
@@ -197,7 +210,225 @@ function updateModelCardSelection() {
     });
 }
 
+function setGalleryView(view) {
+    state.galleryView = view === 'name' ? 'name' : 'genre';
+    const genreButton = document.getElementById('gallery-view-genre');
+    const nameButton = document.getElementById('gallery-view-name');
+    if (genreButton) {
+        genreButton.setAttribute('aria-pressed', String(state.galleryView === 'genre'));
+    }
+    if (nameButton) {
+        nameButton.setAttribute('aria-pressed', String(state.galleryView === 'name'));
+    }
+    const filters = document.getElementById('model-filters');
+    if (filters) {
+        filters.hidden = state.galleryView === 'genre';
+    }
+    const nameIndex = document.getElementById('name-index');
+    if (nameIndex) {
+        nameIndex.hidden = state.galleryView !== 'name';
+    }
+    renderModelGallery();
+}
+
 function renderModelGallery() {
+    if (state.galleryView === 'genre') {
+        renderEngineGallery();
+        return;
+    }
+    renderNameIndex();
+    renderNameGallery();
+}
+
+function renderNameIndex() {
+    const container = document.getElementById('name-index');
+    const api = window.GeometryCurveEngines;
+    if (!container || !api) {
+        return;
+    }
+    container.replaceChildren();
+    const title = document.createElement('h5');
+    title.textContent = 'Index alphabétique des 63 courbes MacTutor';
+    const list = document.createElement('div');
+    list.className = 'name-index-list';
+    api.getNameIndex().forEach(entry => {
+        const item = document.createElement('div');
+        item.className = 'name-index-item';
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'name-index-link';
+        button.textContent = `${entry.name} → ${entry.engineId} · ${entry.engineName}`;
+        button.addEventListener('click', () => selectModel(entry.id));
+        const parameters = document.createElement('small');
+        parameters.textContent = Object.entries(api.getPresetParameters(entry.engineId, entry.id))
+            .map(([name, value]) => `${name}=${value}`)
+            .join(', ');
+        const source = document.createElement('a');
+        source.href = entry.source;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = 'MacTutor · CC BY-SA 4.0';
+        item.append(button, parameters, source);
+        list.append(item);
+    });
+    container.append(title, list);
+}
+
+function getEngineValues(engine) {
+    const api = window.GeometryCurveEngines;
+    const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
+    return state.engineParameters[engine.id] || api.getPresetParameters(engine.id, presetId);
+}
+
+function drawEnginePreview(canvas, engine) {
+    const api = window.GeometryCurveEngines;
+    const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
+    const points = api.sampleEngine(engine.id, getEngineValues(engine), 180, presetId);
+    drawPointsIcon(canvas, points);
+}
+
+function renderEngineGallery() {
+    const gallery = document.getElementById('model-gallery');
+    const api = window.GeometryCurveEngines;
+    if (!gallery || !api) {
+        return;
+    }
+    gallery.replaceChildren();
+    api.engines.forEach(engine => {
+        const details = document.createElement('details');
+        details.className = 'engine-card';
+        details.open = engine.id === 'A';
+        const summary = document.createElement('summary');
+        summary.className = 'engine-summary';
+        const title = document.createElement('span');
+        title.textContent = `Moteur ${engine.id} — ${engine.name}`;
+        const count = document.createElement('small');
+        count.textContent = `${engine.presets.length} presets`;
+        summary.append(title, count);
+        const content = document.createElement('div');
+        content.className = 'engine-content';
+        const description = document.createElement('p');
+        description.textContent = engine.description;
+        const preview = document.createElement('canvas');
+        preview.width = 320;
+        preview.height = 180;
+        preview.className = 'engine-preview';
+        const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
+        state.enginePreset[engine.id] = presetId;
+        state.engineParameters[engine.id] = api.getPresetParameters(engine.id, presetId);
+        const fields = document.createElement('div');
+        fields.className = 'model-parameter-fields';
+        engine.parameters.forEach(definition => {
+            const label = document.createElement('label');
+            label.textContent = definition.label;
+            const { input, output } = createParameterSlider(definition, state.engineParameters[engine.id][definition.name] ?? definition.value, () => {
+                state.engineParameters[engine.id][definition.name] = Number(input.value);
+                drawEnginePreview(preview, engine);
+            });
+            input.dataset.engineId = engine.id;
+            input.dataset.engineParameter = definition.name;
+            label.append(input, output);
+            fields.append(label);
+        });
+        const presetList = document.createElement('div');
+        presetList.className = 'engine-preset-list';
+        engine.presets.forEach(preset => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'engine-preset-button';
+            button.textContent = preset.name;
+            button.addEventListener('click', () => {
+                state.enginePreset[engine.id] = preset.id;
+                state.engineParameters[engine.id] = api.getPresetParameters(engine.id, preset.id);
+                renderEngineGallery();
+                selectModel(preset.id);
+            });
+            presetList.append(button);
+        });
+        const actions = document.createElement('div');
+        actions.className = 'calculator-actions';
+        const traceButton = document.createElement('button');
+        traceButton.type = 'button';
+        traceButton.textContent = 'Tracer le preset';
+        traceButton.addEventListener('click', () => {
+            const selectedPreset = state.enginePreset[engine.id] || engine.presets[0].id;
+            selectModel(selectedPreset);
+            addSelectedModel();
+        });
+        actions.append(traceButton);
+        if (['A', 'B', 'G'].includes(engine.id)) {
+            const animateButton = document.createElement('button');
+            animateButton.type = 'button';
+            animateButton.textContent = 'Animer la transition';
+            animateButton.addEventListener('click', () => animateEngine(engine));
+            actions.append(animateButton);
+        }
+        content.append(description, preview, fields, presetList, actions);
+        details.append(summary, content);
+        gallery.append(details);
+        drawEnginePreview(preview, engine);
+    });
+    const count = document.getElementById('model-gallery-count');
+    if (count) {
+        count.textContent = '7 moteurs · 63 presets MacTutor · 20 modèles interactifs';
+    }
+    const empty = document.getElementById('model-gallery-empty');
+    if (empty) {
+        empty.hidden = true;
+    }
+    updateModelCardSelection();
+}
+
+function animateEngine(engine) {
+    const api = window.GeometryCurveEngines;
+    const sequence = engine.id === 'A'
+        ? ['mactutor-Astroid', 'mactutor-Tricuspoid', 'mactutor-Nephroid']
+        : [engine.presets[0].id, engine.presets[1] ? engine.presets[1].id : engine.presets[0].id];
+    const request = typeof requestAnimationFrame === 'function'
+        ? callback => requestAnimationFrame(callback)
+        : callback => setTimeout(() => callback(Date.now()), 16);
+    let segment = 0;
+    let started = null;
+    const step = timestamp => {
+        if (started === null) {
+            started = timestamp;
+        }
+        const progress = Math.min(1, (timestamp - started) / 1200);
+        const from = sequence[segment];
+        const to = sequence[segment + 1] || sequence[segment];
+        const values = api.interpolateParameters(engine.id, from, to, progress);
+        state.enginePreset[engine.id] = to;
+        state.engineParameters[engine.id] = values;
+        document.querySelectorAll(`input[data-engine-id="${engine.id}"]`).forEach(input => {
+            const value = values[input.dataset.engineParameter];
+            if (value === undefined) {
+                return;
+            }
+            input.value = value;
+            const output = input.parentNode && input.parentNode.querySelector('output');
+            if (output) {
+                output.textContent = formatNumber(Number(value));
+            }
+        });
+        state.enginePreview = {
+            points: api.sampleEngine(engine.id, values, 500, to),
+            color: '#ea580c'
+        };
+        drawCanvas();
+        if (progress < 1) {
+            state.animationFrame = request(step);
+        } else if (segment < sequence.length - 2) {
+            segment += 1;
+            started = null;
+            state.animationFrame = request(step);
+        } else {
+            state.animationFrame = null;
+        }
+    };
+    state.animationFrame = request(step);
+}
+
+function renderNameGallery() {
     const gallery = document.getElementById('model-gallery');
     const modelsApi = window.GeometryModels;
     const macTutorModelsApi = window.GeometryMacTutorModels;
@@ -244,7 +475,7 @@ function initializeModelGallery() {
         return;
     }
     initializeModelFilters();
-    renderModelGallery();
+    setGalleryView(state.galleryView);
 }
 
 function createMacTutorEquationBlock(equation) {
@@ -279,9 +510,8 @@ function selectMacTutorModel(id) {
     selectModel(`mactutor-${id}`);
 }
 
-function drawModelIcon(canvas, model, overrides = {}) {
+function drawPointsIcon(canvas, points) {
     const context = canvas.getContext('2d');
-    const points = window.GeometryModels.sampleModel(model.id, overrides, 180);
     const finitePoints = points.filter(Boolean);
     context.clearRect(0, 0, canvas.width, canvas.height);
     if (!finitePoints.length) {
@@ -317,6 +547,10 @@ function drawModelIcon(canvas, model, overrides = {}) {
         previous = true;
     });
     context.stroke();
+}
+
+function drawModelIcon(canvas, model, overrides = {}) {
+    drawPointsIcon(canvas, window.GeometryModels.sampleModel(model.id, overrides, 180));
 }
 
 function createParameterSlider(definition, currentValue, onInput, onChange = onInput) {
@@ -372,6 +606,7 @@ function selectModel(id, parameters = null, elementId = null) {
     if (!model) {
         return;
     }
+    state.enginePreview = null;
     state.selectedModelId = model.id;
     state.editingElementId = elementId;
     updateModelCardSelection();
@@ -732,6 +967,9 @@ function drawCanvas() {
     drawAxes(ctx, canvas.width, canvas.height);
     state.elements.filter(element => element.type === 'function').forEach(element => drawElement(ctx, element));
     state.elements.filter(element => element.type !== 'function').forEach(element => drawElement(ctx, element));
+    if (state.enginePreview) {
+        drawModel(ctx, { points: state.enginePreview.points, color: state.enginePreview.color });
+    }
 }
 
 function getGridStep() {
@@ -1181,6 +1419,10 @@ window.GeometryApp = {
     hideModelDocumentation,
     initializeModelGallery,
     renderModelGallery,
+    renderEngineGallery,
+    renderNameIndex,
+    setGalleryView,
+    animateEngine,
     selectMacTutorModel
 };
 

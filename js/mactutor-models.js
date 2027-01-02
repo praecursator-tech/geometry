@@ -687,7 +687,7 @@
         ),
         Tschirnhaus: implicitSpec(
             withRange([paramA()], 12, 1, 20),
-            '27ay² = (a − x)(8a + x)²',
+            '',
             (x, y, values) => 27 * values.a * y * y - (values.a - x) * (8 * values.a + x) ** 2
         ),
         Watts: {
@@ -731,9 +731,9 @@
             return equation;
         }
         return {
-            label: 'Équation cartésienne de travail',
-            family: 'cartesian',
-            tex: [spec.formula]
+            label: 'Aucune équation affichée',
+            family: 'other',
+            tex: []
         };
     }
 
@@ -765,7 +765,7 @@
             category: 'MacTutor',
             variable: spec.variable,
             parameters: spec.parameters,
-            formula: equation.tex.join(', ') || spec.formula,
+            formula: equation.tex.join(', '),
             equation,
             source: curve.url,
             curve,
