@@ -15,6 +15,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Droites verticales : `x = 3`
 - Plan cartésien avec grille adaptive, axes gradués et gestion des discontinuités
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
+- Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
@@ -64,7 +65,7 @@ Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez
 
 ## Cache
 
-Les assets sont référencés avec `?v=3`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=4`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 

@@ -5,8 +5,8 @@ const state = {
     scale: 50,
     minScale: 5,
     maxScale: 500,
-    originX: 400,
-    originY: 300,
+    originX: 500,
+    originY: 350,
     nextId: 1,
     isPanning: false,
     lastPointer: null

@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="css/style.css?v=4">
 </head>
 <body>
     <header>
@@ -79,17 +79,6 @@
                     <button type="button" data-action="close">Fermer</button>
                 </div>
             </div>
-            <div id="examples">
-                <h3>Exemples :</h3>
-                <ul>
-                    <li><code>sin(x)</code> — fonction</li>
-                    <li><code>x^2 - 4</code> — fonction</li>
-                    <li><code>y = 2x + 1</code> — droite</li>
-                    <li><code>(3, 4)</code> — point</li>
-                    <li><code>cercle(0, 0, 5)</code> — cercle</li>
-                    <li><code>x = 3</code> — droite verticale</li>
-                </ul>
-            </div>
         </section>
 
         <section id="canvas-container">
@@ -99,7 +88,7 @@
                 <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
                 <button type="button" id="reset-view">Recentrer</button>
             </div>
-            <canvas id="geometry-canvas" width="800" height="600" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
+            <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
             <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
         </section>
 
@@ -109,7 +98,20 @@
         </section>
     </main>
 
-    <script src="js/expression.js?v=3"></script>
-    <script src="js/app.js?v=3"></script>
+    <footer id="examples" aria-label="Exemples de formules">
+        <h2>Exemples</h2>
+        <ul>
+            <li><code>sin(x)</code> — fonction</li>
+            <li><code>x^2 - 4</code> — fonction</li>
+            <li><code>y = 2x + 1</code> — droite</li>
+            <li><code>x = y</code> — droite y = x</li>
+            <li><code>(3, 4)</code> — point</li>
+            <li><code>cercle(0, 0, 5)</code> — cercle</li>
+            <li><code>x = 3</code> — droite verticale</li>
+        </ul>
+    </footer>
+
+    <script src="js/expression.js?v=4"></script>
+    <script src="js/app.js?v=4"></script>
 </body>
 </html>
