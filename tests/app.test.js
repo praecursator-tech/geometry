@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 const expressions = require('../js/expression.js');
+const models = require('../js/models.js');
 
 const operations = [];
 const context2d = new Proxy({}, {
@@ -51,16 +52,20 @@ function createElement() {
         children: [],
         style: {},
         textContent: '',
+        listeners: {},
         append(...children) {
             this.children.push(...children);
         },
-        addEventListener() {},
+        addEventListener(type, callback) {
+            this.listeners[type] = callback;
+        },
         setAttribute() {}
     };
 }
 
 const elements = {
     'formula-keypad': { hidden: true },
+    'model-gallery-section': { hidden: false },
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -73,7 +78,7 @@ const document = {
     },
     createElement
 };
-const browserWindow = { GeometryExpression: expressions };
+const browserWindow = { GeometryExpression: expressions, GeometryModels: models };
 const context = vm.createContext({ window: browserWindow, document, console });
 vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
@@ -87,9 +92,22 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=5'));
+assert.ok(index.includes('js/models.js?v=8'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
+assert.ok(index.includes('            </div>\n            <div id="model-gallery-section">'));
+assert.equal(
+    app.getElementLabel({ formula: 'Cardioïde', description: 'r = a(1 + cos θ)' }),
+    'Cardioïde — r = a(1 + cos θ)'
+);
+assert.equal(app.getElementLabel({ formula: 'sin(x)' }), 'sin(x)');
+const slider = app.createParameterSlider({ name: 'delta', min: -Math.PI, max: Math.PI, step: 0.1 }, 0, () => {}, () => {});
+assert.equal(slider.input.type, 'range');
+assert.equal(slider.input.min, -Math.PI);
+assert.equal(slider.input.max, Math.PI);
+slider.input.value = -1;
+slider.input.listeners.input();
+assert.equal(slider.output.textContent, '-1');
 
 const functionElement = app.parseFormula('sin(x)');
 assert.equal(functionElement.type, 'function');
@@ -174,6 +192,7 @@ assert.equal(display.attributes['aria-expanded'], 'true');
 app.handleCalculatorAction('close');
 assert.equal(keypad.hidden, true);
 assert.equal(display.attributes['aria-expanded'], 'false');
+assert.equal(elements['model-gallery-section'].hidden, false);
 
 operations.length = 0;
 app.state.elements = [{
@@ -185,5 +204,23 @@ app.state.elements = [{
 }];
 app.drawCanvas();
 assert.ok(operations.some(operation => operation[0] === 'lineTo'));
+
+document.querySelectorAll = () => [{ name: 'a', value: '2' }];
+const editableModel = {
+    id: 1000,
+    type: 'model',
+    modelId: 'cardioid',
+    formula: 'Cardioïde',
+    description: 'r = a(1 + cos θ)',
+    color: '#2563eb',
+    parameters: { a: 1 },
+    points: []
+};
+app.state.elements = [editableModel];
+app.state.editingElementId = 1000;
+app.updateEditedModel(64);
+assert.equal(editableModel.parameters.a, 2);
+assert.ok(editableModel.points.length > 64);
+assert.equal(app.state.elements.length, 1);
 
 console.log('Canvas, formula and calculator tests passed');

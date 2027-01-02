@@ -12,6 +12,7 @@ for (const model of models.models) {
         `${model.id} parameter defaults`
     );
     assert.ok(model.variable, `${model.id} variable`);
+    assert.ok(models.getFormula(model.id), `${model.id} formula`);
     const baseline = models.sampleModel(model.id, {}, 128);
     assert.ok(baseline.length >= 128, `${model.id} samples`);
     assert.ok(

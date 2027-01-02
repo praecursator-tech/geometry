@@ -429,6 +429,33 @@
         }
     ];
 
+    const formulas = {
+        'lemniscate': '(x² + y²)² = 4a²(x² − y²)',
+        'cardioid': 'r = a(1 + cos θ)',
+        'rose': 'r = a cos(kθ)',
+        'neroid': 'r = a(1 + (1/8) tan(4θ))',
+        'log-spiral': 'r = a e^(bθ)',
+        'lissajous': 'x = sin(at + δ), y = sin(bt)',
+        'astroid': 'x^(2/3) + y^(2/3) = a^(2/3)',
+        'deltoid': 'x = 2a cos t + a cos 2t, y = 2a sin t − a sin 2t',
+        'epicycloid': 'x = (R+r)cos t − r cos((R+r)t/r), y = (R+r)sin t − r sin((R+r)t/r)',
+        'superellipse': '|x/a|^n + |y/b|^n = 1',
+        'superformula': 'r = (|cos(mθ/4)/a|^n₂ + |sin(mθ/4)/b|^n₃)^(−1/n₁)',
+        'composite-sine': 'y = a sin(x) + b sin(3x) + c sin(5x)',
+        'beats': 'y = amplitude · sin(frequency · x) · sin(modulation · x)',
+        'modulated-parametric': 'x = t + a sin(bt), y = cos(ct) + d sin(et)',
+        'bezier-composite': 'P(t) = (1−t)³P₀ + 3(1−t)²tP₁ + 3(1−t)t²P₂ + t³P₃',
+        'clothoid': 'x = ∫ cos(s²) ds, y = ∫ sin(s²) ds',
+        'tractrix': 'x = a ln((a + √(a²−y²))/y) − √(a²−y²)',
+        'catenary': 'y = a cosh(x/a)',
+        'weierstrass': 'y = Σ aⁿ cos(bⁿπx)',
+        'harmonic-noise': 'y = Σ (amplitude/n) sin(nx + φₙ)'
+    };
+
+    function getFormula(id) {
+        return formulas[id] || '';
+    }
+
     function getModel(id) {
         return models.find(model => model.id === id);
     }
@@ -464,5 +491,5 @@
         return model.sample(parameters, safeResolution);
     }
 
-    return { models, getModel, parameterDefaults, normalizeParameters, sampleModel };
+    return { models, getModel, getFormula, parameterDefaults, normalizeParameters, sampleModel };
 }));

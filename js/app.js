@@ -9,6 +9,7 @@ const state = {
     originY: 350,
     nextId: 1,
     selectedModelId: null,
+    editingElementId: null,
     isPanning: false,
     lastPointer: null
 };
@@ -138,12 +139,32 @@ function drawModelIcon(canvas, model, overrides = {}) {
     context.stroke();
 }
 
-function selectModel(id) {
+function createParameterSlider(definition, currentValue, onInput, onChange = onInput) {
+    const input = document.createElement('input');
+    input.type = 'range';
+    input.name = definition.name;
+    input.min = definition.min;
+    input.max = definition.max;
+    input.step = definition.step;
+    input.value = Math.min(definition.max, Math.max(definition.min, currentValue));
+    const output = document.createElement('output');
+    output.className = 'model-parameter-value';
+    output.textContent = formatNumber(Number(input.value));
+    input.addEventListener('input', () => {
+        output.textContent = formatNumber(Number(input.value));
+        onInput();
+    });
+    input.addEventListener('change', onChange);
+    return { input, output };
+}
+
+function selectModel(id, parameters = null, elementId = null) {
     const model = window.GeometryModels.getModel(id);
     if (!model) {
         return;
     }
     state.selectedModelId = id;
+    state.editingElementId = elementId;
     document.querySelectorAll('.model-card').forEach(card => {
         card.classList.toggle('selected', card.dataset.modelId === id);
     });
@@ -157,28 +178,29 @@ function selectModel(id) {
     variable.textContent = `Variable liée : ${model.variable}`;
     const fields = document.createElement('div');
     fields.className = 'model-parameter-fields';
+    const values = parameters || window.GeometryModels.parameterDefaults(model);
     model.parameters.forEach(definition => {
         const label = document.createElement('label');
         label.textContent = definition.label;
-        const input = document.createElement('input');
-        input.type = 'number';
-        input.name = definition.name;
-        input.value = definition.value;
-        input.min = definition.min;
-        input.max = definition.max;
-        input.step = definition.step;
-        input.addEventListener('input', updateSelectedModelIcon);
-        label.appendChild(input);
+        const currentValue = values[definition.name] ?? definition.value;
+        const { input, output } = createParameterSlider(definition, currentValue, () => {
+            updateSelectedModelIcon();
+            updateEditedModel(400);
+        }, () => updateEditedModel(1200));
+        label.append(input, output);
         fields.appendChild(label);
     });
     const actions = document.createElement('div');
     actions.className = 'calculator-actions';
     const addButton = document.createElement('button');
     addButton.type = 'button';
-    addButton.textContent = 'Tracer le modèle';
+    addButton.textContent = elementId ? 'Mettre à jour le modèle' : 'Tracer le modèle';
     addButton.addEventListener('click', addSelectedModel);
     actions.appendChild(addButton);
     container.append(title, variable, fields, actions);
+    if (elementId && container.scrollIntoView) {
+        container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
     updateSelectedModelIcon();
 }
 
@@ -202,9 +224,31 @@ function updateSelectedModelIcon() {
     drawModelIcon(card.querySelector('canvas'), model, getSelectedModelParameters());
 }
 
+function updateEditedModel(resolution = 1200) {
+    if (!state.editingElementId) {
+        return;
+    }
+    const element = state.elements.find(item => item.id === state.editingElementId);
+    if (!element) {
+        return;
+    }
+    const parameters = getSelectedModelParameters();
+    element.parameters = parameters;
+    element.points = window.GeometryModels.sampleModel(element.modelId, parameters, resolution);
+    drawCanvas();
+}
+
 function addSelectedModel() {
     const model = window.GeometryModels.getModel(state.selectedModelId);
     if (!model) {
+        return;
+    }
+    const result = document.getElementById('calculator-result');
+    if (state.editingElementId) {
+        updateEditedModel(1200);
+        if (result) {
+            result.textContent = 'Modèle mis à jour.';
+        }
         return;
     }
     const parameters = getSelectedModelParameters();
@@ -213,12 +257,12 @@ function addSelectedModel() {
         modelId: model.id,
         parameters,
         points,
-        variable: model.variable
+        variable: model.variable,
+        description: window.GeometryModels.getFormula(model.id)
     });
     state.elements.push(element);
     updateElementsList();
     drawCanvas();
-    const result = document.getElementById('calculator-result');
     if (result) {
         result.textContent = 'Modèle ajouté au canevas.';
     }
@@ -390,6 +434,10 @@ function parseNumericArgument(expression) {
     return value;
 }
 
+function getElementLabel(element) {
+    return element.description ? `${element.formula} — ${element.description}` : element.formula;
+}
+
 function updateElementsList() {
     const elementsList = document.getElementById('elements');
     elementsList.replaceChildren();
@@ -403,12 +451,26 @@ function updateElementsList() {
     state.elements.forEach(element => {
         const item = document.createElement('li');
         const label = document.createElement('span');
-        label.textContent = element.formula;
+        label.textContent = getElementLabel(element);
         label.style.color = element.color;
+        if (element.type === 'model') {
+            const editModel = () => selectModel(element.modelId, element.parameters, element.id);
+            label.className = 'model-link';
+            label.tabIndex = 0;
+            label.setAttribute('role', 'button');
+            label.setAttribute('aria-label', `Modifier ${getElementLabel(element)}`);
+            label.addEventListener('click', editModel);
+            label.addEventListener('keydown', event => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    editModel();
+                }
+            });
+        }
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
         deleteButton.textContent = '×';
-        deleteButton.setAttribute('aria-label', `Supprimer ${element.formula}`);
+        deleteButton.setAttribute('aria-label', `Supprimer ${getElementLabel(element)}`);
         deleteButton.addEventListener('click', () => removeElement(element.id));
         item.append(label, deleteButton);
         elementsList.appendChild(item);
@@ -416,6 +478,9 @@ function updateElementsList() {
 }
 
 function removeElement(id) {
+    if (state.editingElementId === id) {
+        state.editingElementId = null;
+    }
     state.elements = state.elements.filter(element => element.id !== id);
     updateElementsList();
     drawCanvas();
@@ -870,7 +935,10 @@ window.GeometryApp = {
     showCalculator,
     hideCalculator,
     selectModel,
-    addSelectedModel
+    addSelectedModel,
+    getElementLabel,
+    updateEditedModel,
+    createParameterSlider
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

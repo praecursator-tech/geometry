@@ -389,6 +389,29 @@ section h2 {
     border-radius: 4px;
 }
 
+.model-parameter-fields input[type='range'] {
+    padding: 0;
+    border: 0;
+    accent-color: #3498db;
+    cursor: pointer;
+}
+
+.model-parameter-value {
+    color: #2563eb;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+}
+
+.model-link {
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+.model-link:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+}
+
 @media (max-width: 768px) {
     main {
         grid-template-columns: 1fr;
