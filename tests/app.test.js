@@ -3,6 +3,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 const expressions = require('../js/expression.js');
 const models = require('../js/models.js');
+const macTutor = require('../js/mactutor.js');
 
 const operations = [];
 const context2d = new Proxy({}, {
@@ -71,6 +72,11 @@ const elements = {
     'model-gallery-section': { hidden: false },
     'model-documentation': { hidden: true },
     'documentation-content': createList(),
+    'mactutor-stats': { textContent: '' },
+    'mactutor-filters': createList(),
+    'mactutor-grid': createList(),
+    'mactutor-count': { textContent: '' },
+    'mactutor-empty': { hidden: true },
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -83,7 +89,7 @@ const document = {
     },
     createElement
 };
-const browserWindow = { GeometryExpression: expressions, GeometryModels: models };
+const browserWindow = { GeometryExpression: expressions, GeometryModels: models, GeometryMacTutor: macTutor };
 const context = vm.createContext({ window: browserWindow, document, console });
 vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
@@ -97,7 +103,10 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=9'));
+assert.ok(index.includes('js/models.js?v=10'));
+assert.ok(index.includes('js/mactutor.js?v=10'));
+assert.ok(index.includes('id="mactutor-catalog"'));
+assert.ok(index.includes('CC BY-SA 4.0'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
 assert.ok(index.includes('id="model-documentation"'));
@@ -207,6 +216,34 @@ assert.equal(elements['model-documentation'].hidden, false);
 assert.equal(elements['documentation-content'].children.length, 6);
 app.hideModelDocumentation();
 assert.equal(elements['model-documentation'].hidden, true);
+
+document.querySelectorAll = selector => {
+    if (selector === '#mactutor-filters input[type="checkbox"]:checked') {
+        return elements['mactutor-filters'].children
+            .flatMap(label => label.children)
+            .filter(child => child.type === 'checkbox' && child.checked);
+    }
+    return [];
+};
+app.initializeMacTutorCatalog();
+assert.equal(elements['mactutor-filters'].children.length, 4);
+assert.equal(elements['mactutor-grid'].children.length, 63);
+assert.match(elements['mactutor-stats'].textContent, /63 courbes/);
+const cartesianCheckbox = elements['mactutor-filters'].children
+    .flatMap(label => label.children)
+    .find(child => child.type === 'checkbox' && child.value === 'cartesian');
+cartesianCheckbox.checked = false;
+app.renderMacTutorCatalog();
+assert.ok(elements['mactutor-grid'].children.length < 63);
+elements['mactutor-filters'].children
+    .flatMap(label => label.children)
+    .filter(child => child.type === 'checkbox')
+    .forEach(checkbox => {
+        checkbox.checked = false;
+    });
+app.renderMacTutorCatalog();
+assert.equal(elements['mactutor-grid'].children.length, 0);
+assert.equal(elements['mactutor-empty'].hidden, false);
 
 operations.length = 0;
 app.state.elements = [{

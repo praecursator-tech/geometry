@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=9">
+    <link rel="stylesheet" href="css/style.css?v=10">
 </head>
 <body>
     <header>
@@ -110,6 +110,23 @@
         </section>
     </main>
 
+    <section id="mactutor-catalog" aria-labelledby="mactutor-title">
+        <div class="catalog-header">
+            <div>
+                <h2 id="mactutor-title">Catalogue MacTutor</h2>
+                <p id="mactutor-stats">63 courbes · 87 blocs d’équations · 88 expressions</p>
+            </div>
+            <div id="mactutor-filters" role="group" aria-label="Filtrer les équations par famille"></div>
+        </div>
+        <p id="mactutor-count" role="status"></p>
+        <div id="mactutor-grid"></div>
+        <p id="mactutor-empty" hidden>Aucune équation ne correspond aux familles sélectionnées.</p>
+        <div class="catalog-copyright">
+            <p><strong>Copyright / Source :</strong> <a href="https://mathshistory.st-andrews.ac.uk/Curves/" target="_blank" rel="noopener noreferrer">MacTutor History of Mathematics — Famous Curves Index</a>, University of St Andrews. Textes du site sous <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, sauf mention contraire. Les équations et les noms sont cités à titre de référence ; les classifications et cette interface sont originales.</p>
+            <p><a href="https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/" target="_blank" rel="noopener noreferrer">Informations de copyright MacTutor</a>.</p>
+        </div>
+    </section>
+
     <footer id="examples" aria-label="Exemples de formules">
         <h2>Exemples</h2>
         <ul>
@@ -123,8 +140,9 @@
         </ul>
     </footer>
 
-    <script src="js/expression.js?v=9"></script>
-    <script src="js/models.js?v=9"></script>
-    <script src="js/app.js?v=9"></script>
+    <script src="js/expression.js?v=10"></script>
+    <script src="js/models.js?v=10"></script>
+    <script src="js/mactutor.js?v=10"></script>
+    <script src="js/app.js?v=10"></script>
 </body>
 </html>

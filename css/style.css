@@ -118,6 +118,181 @@ section h2 {
     font-size: 0.9rem;
 }
 
+#mactutor-catalog {
+    max-width: 1400px;
+    margin: 0 auto 2rem;
+}
+
+.catalog-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.catalog-header h2 {
+    margin-bottom: 0.25rem;
+}
+
+#mactutor-stats,
+#mactutor-count {
+    color: #718096;
+    font-size: 0.85rem;
+}
+
+#mactutor-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.family-filter {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.3rem 0.5rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.8rem;
+}
+
+.family-filter input {
+    accent-color: #3498db;
+}
+
+.family-icon {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+}
+
+#mactutor-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+.mactutor-card {
+    padding: 0.75rem;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 6px;
+}
+
+.mactutor-card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.mactutor-card-header h3 {
+    flex: 1;
+    margin: 0;
+    color: #2c3e50;
+    font-size: 0.95rem;
+}
+
+.mactutor-card-header a {
+    color: #2563eb;
+    font-size: 0.75rem;
+}
+
+.mactutor-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    color: white;
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+}
+
+.mactutor-equation {
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    background: white;
+    border-left: 3px solid #cbd5e1;
+    border-radius: 3px;
+}
+
+.mactutor-equation.family-cartesian {
+    border-left-color: #2563eb;
+}
+
+.mactutor-equation.family-parametric {
+    border-left-color: #059669;
+}
+
+.mactutor-equation.family-polar {
+    border-left-color: #7c3aed;
+}
+
+.mactutor-equation.family-other {
+    border-left-color: #64748b;
+}
+
+.mactutor-equation-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+.mactutor-equation-label {
+    color: #64748b;
+    font-size: 0.75rem;
+}
+
+.mactutor-family-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+}
+
+.mactutor-equation code {
+    display: block;
+    margin-top: 0.25rem;
+    padding: 0.3rem;
+    background: #f1f5f9;
+    border-radius: 3px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.mactutor-equation p {
+    margin: 0.25rem 0;
+    color: #718096;
+    font-size: 0.8rem;
+}
+
+.catalog-copyright {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+    color: #64748b;
+    font-size: 0.78rem;
+}
+
+.catalog-copyright p {
+    margin: 0.25rem 0;
+}
+
+.catalog-copyright a {
+    color: #2563eb;
+}
+
+#mactutor-empty {
+    color: #718096;
+    font-style: italic;
+}
+
 #examples {
     max-width: 1400px;
     margin: 0 auto 2rem;
@@ -510,5 +685,13 @@ section h2 {
         align-items: flex-start;
         flex-direction: column;
         gap: 0;
+    }
+
+    .catalog-header {
+        flex-direction: column;
+    }
+
+    #mactutor-grid {
+        grid-template-columns: 1fr;
     }
 }

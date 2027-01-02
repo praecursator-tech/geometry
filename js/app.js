@@ -23,6 +23,7 @@ function initializeApp() {
     state.ctx = state.canvas.getContext('2d');
     setupEventListeners();
     initializeModelGallery();
+    initializeMacTutorCatalog();
     updateElementsList();
     drawCanvas();
 }
@@ -74,6 +75,118 @@ function setupEventListeners() {
     const closeDocumentationButton = document.getElementById('close-documentation');
     if (closeDocumentationButton) {
         closeDocumentationButton.addEventListener('click', hideModelDocumentation);
+    }
+}
+
+function initializeMacTutorCatalog() {
+    const api = window.GeometryMacTutor;
+    const filters = document.getElementById('mactutor-filters');
+    if (!api || !filters) {
+        return;
+    }
+    const stats = document.getElementById('mactutor-stats');
+    if (stats) {
+        stats.textContent = `${api.stats.curves} courbes · ${api.stats.equationBlocks} blocs d’équations · ${api.stats.expressions} expressions`;
+    }
+    filters.replaceChildren();
+    api.families.forEach(family => {
+        const label = document.createElement('label');
+        label.className = `family-filter family-${family.id}`;
+        const checkbox = document.createElement('input');
+        checkbox.type = 'checkbox';
+        checkbox.value = family.id;
+        checkbox.checked = true;
+        checkbox.addEventListener('change', renderMacTutorCatalog);
+        const icon = document.createElement('span');
+        icon.className = 'family-icon';
+        icon.style.color = family.color;
+        icon.textContent = family.icon;
+        const text = document.createElement('span');
+        text.textContent = family.label;
+        label.append(checkbox, icon, text);
+        filters.append(label);
+    });
+    renderMacTutorCatalog();
+}
+
+function getSelectedMacTutorFamilies() {
+    return Array.from(document.querySelectorAll('#mactutor-filters input[type="checkbox"]:checked')).map(input => input.value);
+}
+
+function renderMacTutorCatalog() {
+    const api = window.GeometryMacTutor;
+    const grid = document.getElementById('mactutor-grid');
+    if (!api || !grid) {
+        return;
+    }
+    const selectedFamilies = getSelectedMacTutorFamilies();
+    grid.replaceChildren();
+    let visibleCurves = 0;
+    let visibleBlocks = 0;
+    let visibleExpressions = 0;
+    api.curves.forEach(curve => {
+        const equations = curve.equations.filter(equation => selectedFamilies.includes(equation.family));
+        if (!equations.length) {
+            return;
+        }
+        visibleCurves += 1;
+        visibleBlocks += equations.filter(equation => equation.tex.length > 0).length;
+        visibleExpressions += equations.reduce((total, equation) => total + equation.tex.length, 0);
+        const card = document.createElement('article');
+        card.className = 'mactutor-card';
+        const header = document.createElement('div');
+        header.className = 'mactutor-card-header';
+        const primaryFamily = api.families.find(family => family.id === equations[0].family) || api.families[api.families.length - 1];
+        const icon = document.createElement('span');
+        icon.className = 'mactutor-icon';
+        icon.style.backgroundColor = primaryFamily.color;
+        icon.textContent = primaryFamily.icon;
+        const title = document.createElement('h3');
+        title.textContent = curve.name;
+        const sourceLink = document.createElement('a');
+        sourceLink.href = curve.url;
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = 'Source MacTutor';
+        header.append(icon, title, sourceLink);
+        card.append(header);
+        equations.forEach(equation => {
+            const block = document.createElement('div');
+            block.className = `mactutor-equation family-${equation.family}`;
+            const meta = document.createElement('div');
+            meta.className = 'mactutor-equation-meta';
+            const label = document.createElement('span');
+            label.className = 'mactutor-equation-label';
+            label.textContent = equation.label;
+            const family = api.families.find(item => item.id === equation.family);
+            const badge = document.createElement('span');
+            badge.className = 'mactutor-family-badge';
+            badge.style.color = family ? family.color : '#64748b';
+            badge.textContent = family ? family.label : equation.family;
+            meta.append(label, badge);
+            block.append(meta);
+            if (equation.tex.length) {
+                equation.tex.forEach(tex => {
+                    const code = document.createElement('code');
+                    code.textContent = tex;
+                    block.append(code);
+                });
+            } else {
+                const note = document.createElement('p');
+                note.textContent = 'Aucune équation affichée sur cette fiche.';
+                block.append(note);
+            }
+            card.append(block);
+        });
+        grid.append(card);
+    });
+    const count = document.getElementById('mactutor-count');
+    if (count) {
+        count.textContent = `${visibleCurves} courbe(s) · ${visibleBlocks} bloc(s) · ${visibleExpressions} expression(s)`;
+    }
+    const empty = document.getElementById('mactutor-empty');
+    if (empty) {
+        empty.hidden = visibleCurves > 0;
     }
 }
 
@@ -988,7 +1101,9 @@ window.GeometryApp = {
     updateEditedModel,
     createParameterSlider,
     showModelDocumentation,
-    hideModelDocumentation
+    hideModelDocumentation,
+    initializeMacTutorCatalog,
+    renderMacTutorCatalog
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
