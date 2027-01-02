@@ -4,6 +4,7 @@ const vm = require('node:vm');
 const expressions = require('../js/expression.js');
 const models = require('../js/models.js');
 const macTutor = require('../js/mactutor.js');
+require('../js/mactutor-models.js');
 
 const operations = [];
 const context2d = new Proxy({}, {
@@ -53,6 +54,7 @@ function createList() {
 
 function createElement(tagName = 'div') {
     const element = {
+        tagName: tagName.toUpperCase(),
         children: [],
         style: {},
         dataset: {},
@@ -73,6 +75,12 @@ function createElement(tagName = 'div') {
         setAttribute() {},
         getContext() {
             return context2d;
+        },
+        querySelector(selector) {
+            if (selector === 'canvas') {
+                return this.children.find(child => child.tagName === 'CANVAS') || null;
+            }
+            return null;
         }
     };
     element.classList = {
@@ -83,6 +91,11 @@ function createElement(tagName = 'div') {
             } else {
                 classes.delete(name);
             }
+            element.className = Array.from(classes).join(' ');
+        },
+        add(name) {
+            const classes = new Set((element.className || '').split(/\s+/).filter(Boolean));
+            classes.add(name);
             element.className = Array.from(classes).join(' ');
         }
     };
@@ -125,8 +138,9 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=11'));
-assert.ok(index.includes('js/mactutor.js?v=11'));
+assert.ok(index.includes('js/models.js?v=12'));
+assert.ok(index.includes('js/mactutor.js?v=12'));
+assert.ok(index.includes('js/mactutor-models.js?v=12'));
 assert.ok(!index.includes('id="mactutor-catalog"'));
 assert.ok(!index.includes('id="mactutor-grid"'));
 assert.ok(index.includes('id="model-filters"'));
@@ -263,15 +277,27 @@ document.querySelectorAll = selector => {
     }
     return [];
 };
+document.querySelector = selector => {
+    const match = selector.match(/^\.model-card\[data-model-id="(.+)"\]$/);
+    if (match) {
+        return document.querySelectorAll('.model-card').find(card => card.dataset.modelId === match[1]) || null;
+    }
+    return null;
+};
 app.initializeModelGallery();
 assert.equal(elements['model-filters'].children.length, 4);
 assert.equal(elements['model-gallery'].children.length, 83);
-assert.match(elements['model-gallery-count'].textContent, /20 modèles interactifs · 63 courbe/);
+assert.match(elements['model-gallery-count'].textContent, /83 modèles traçables · 63 courbes MacTutor/);
 assert.equal(elements['model-gallery'].children[20].children[1].href, macTutor.curves[0].url);
 app.selectMacTutorModel('Astroid');
-assert.equal(app.state.selectedMacTutorId, 'Astroid');
+assert.equal(app.state.selectedModelId, 'mactutor-Astroid');
 assert.equal(elements['model-parameters'].hidden, false);
 assert.ok(elements['model-parameters'].children.length >= 5);
+const elementCountBeforeMacTutorTrace = app.state.elements.length;
+app.addSelectedModel();
+assert.equal(app.state.elements.length, elementCountBeforeMacTutorTrace + 1);
+assert.equal(app.state.elements.at(-1).modelId, 'mactutor-Astroid');
+assert.ok(app.state.elements.at(-1).points.some(Boolean));
 const cartesianCheckbox = elements['model-filters'].children
     .flatMap(label => label.children)
     .find(child => child.type === 'checkbox' && child.value === 'cartesian');

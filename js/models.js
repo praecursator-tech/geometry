@@ -429,6 +429,19 @@
         }
     ];
 
+    const registeredModels = [];
+
+    function registerModels(definitions) {
+        definitions.forEach(model => {
+            const index = registeredModels.findIndex(item => item.id === model.id);
+            if (index === -1) {
+                registeredModels.push(model);
+            } else {
+                registeredModels[index] = model;
+            }
+        });
+    }
+
     const formulas = {
         'lemniscate': '(x² + y²)² = 4a²(x² − y²)',
         'cardioid': 'r = a(1 + cos θ)',
@@ -556,6 +569,10 @@
     };
 
     function getDocumentation(id) {
+        const model = getModel(id);
+        if (model && model.documentation) {
+            return model.documentation;
+        }
         return documentations[id] || {
             history: 'Documentation historique non disponible.',
             discovery: 'Aucune découverte documentée.',
@@ -564,11 +581,12 @@
     }
 
     function getFormula(id) {
-        return formulas[id] || '';
+        const model = getModel(id);
+        return (model && model.formula) || formulas[id] || '';
     }
 
     function getModel(id) {
-        return models.find(model => model.id === id);
+        return models.find(model => model.id === id) || registeredModels.find(model => model.id === id);
     }
 
     function parameterDefaults(model) {
@@ -602,5 +620,5 @@
         return model.sample(parameters, safeResolution);
     }
 
-    return { models, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
+    return { models, registerModels, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
 }));
