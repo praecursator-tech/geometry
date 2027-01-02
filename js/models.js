@@ -430,11 +430,6 @@
     ];
 
     const registeredModels = [];
-    const modelAliases = new Map();
-
-    function registerAliases(aliases) {
-        Object.entries(aliases).forEach(([alias, target]) => modelAliases.set(alias, target));
-    }
 
     function registerModels(definitions) {
         definitions.forEach(model => {
@@ -591,12 +586,7 @@
     }
 
     function getModel(id) {
-        const direct = models.find(model => model.id === id) || registeredModels.find(model => model.id === id);
-        if (direct) {
-            return direct;
-        }
-        const target = modelAliases.get(id);
-        return target ? getModel(target) : undefined;
+        return models.find(model => model.id === id) || registeredModels.find(model => model.id === id);
     }
 
     function parameterDefaults(model) {
@@ -630,5 +620,5 @@
         return model.sample(parameters, safeResolution);
     }
 
-    return { models, registerModels, registerAliases, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
+    return { models, registerModels, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
 }));

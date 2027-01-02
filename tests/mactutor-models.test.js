@@ -4,11 +4,11 @@ const catalog = require('../js/mactutor.js');
 const macTutorModels = require('../js/mactutor-models.js');
 
 assert.equal(models.models.length, 20);
-assert.equal(macTutorModels.models.length, 52);
+assert.equal(macTutorModels.models.length, 63);
 assert.equal(catalog.curves.length, 63);
-assert.equal(Object.keys(macTutorModels.duplicateOf).length, 11);
-assert.equal(new Set(macTutorModels.models.map(model => model.id)).size, 52);
-assert.equal(models.models.length + macTutorModels.models.length, 72);
+assert.equal(Object.keys(macTutorModels.curveTrees).length, 11);
+assert.equal(new Set(macTutorModels.models.map(model => model.id)).size, 63);
+assert.equal(models.models.length + macTutorModels.models.length, 83);
 
 for (const model of macTutorModels.models) {
     const id = model.id;
@@ -43,16 +43,26 @@ for (const model of macTutorModels.models) {
     }
 }
 
-for (const [curveId, target] of Object.entries(macTutorModels.duplicateOf)) {
-    const alias = `mactutor-${curveId}`;
-    assert.ok(!macTutorModels.models.some(model => model.curveId === curveId), `${curveId} duplicate card removed`);
-    assert.equal(models.getModel(alias).id, target, `${alias} canonical target`);
-    assert.ok(models.getFormula(alias), `${alias} formula`);
-    assert.ok(models.sampleModel(alias, {}, 64).some(Boolean), `${alias} trace`);
+for (const [engineId, variants] of Object.entries(macTutorModels.curveTrees)) {
+    assert.ok(models.getModel(engineId), `${engineId} engine`);
+    assert.ok(variants.length > 0, `${engineId} variants`);
+    for (const variant of variants) {
+        assert.equal(variant.engineId, engineId);
+        assert.equal(models.getModel(variant.id), variant, `${variant.id} remains independently traceable`);
+        assert.notEqual(variant.id, engineId);
+    }
+}
+
+for (const model of macTutorModels.models) {
+    if (model.engineId) {
+        assert.ok(macTutorModels.curveTrees[model.engineId].includes(model), `${model.id} attached to its tree`);
+    } else {
+        assert.equal(model.engineId, null);
+    }
 }
 
 assert.ok(models.sampleModel('mactutor-Tschirnhaus', {}, 64).some(Boolean));
 assert.throws(() => models.sampleModel('mactutor-unknown'));
 assert.throws(() => models.sampleModel('mactutor-Bicorn', { unknown: 1 }));
 
-console.log(`MacTutor model tests passed: ${macTutorModels.models.length} unique traceable models, 11 aliases and one equation per model`);
+console.log(`MacTutor model tests passed: ${macTutorModels.models.length} traceable variants in ${Object.keys(macTutorModels.curveTrees).length} curve trees`);

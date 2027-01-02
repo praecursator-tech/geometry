@@ -107,7 +107,7 @@ function getSelectedMacTutorFamilies() {
     return Array.from(document.querySelectorAll('#model-filters input[type="checkbox"]:checked')).map(input => input.value);
 }
 
-function createBuiltInModelCard(model) {
+function createBuiltInModelCard(model, variant = false) {
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'model-card';
@@ -119,14 +119,14 @@ function createBuiltInModelCard(model) {
     const name = document.createElement('span');
     name.textContent = model.name;
     const category = document.createElement('small');
-    category.textContent = model.category;
+    category.textContent = variant ? 'Modèle d’origine' : model.category;
     card.append(icon, name, category);
     card.addEventListener('click', () => selectModel(model.id));
     drawModelIcon(icon, model);
     return card;
 }
 
-function createMacTutorModelCard(model) {
+function createMacTutorModelCard(model, variant = false) {
     const api = window.GeometryMacTutor;
     const curve = model.curve;
     const equation = model.equation;
@@ -144,7 +144,7 @@ function createMacTutorModelCard(model) {
     const name = document.createElement('span');
     name.textContent = curve.name;
     const category = document.createElement('small');
-    category.textContent = `MacTutor · ${family ? family.label : equation.family}`;
+    category.textContent = `${variant ? 'Variante MacTutor' : 'MacTutor'} · ${family ? family.label : equation.family}`;
     card.append(icon, name, category);
     card.addEventListener('click', () => selectModel(model.id));
     const sourceLink = document.createElement('a');
@@ -156,6 +156,38 @@ function createMacTutorModelCard(model) {
     wrapper.append(card, sourceLink);
     drawModelIcon(icon, model);
     return wrapper;
+}
+
+function createCurveTree(engine, variants, selectedFamilies) {
+    const details = document.createElement('details');
+    details.className = 'model-tree';
+    details.open = true;
+    const summary = document.createElement('summary');
+    summary.className = 'model-tree-summary';
+    const icon = document.createElement('canvas');
+    icon.width = 64;
+    icon.height = 64;
+    icon.className = 'model-icon';
+    const title = document.createElement('span');
+    title.className = 'model-tree-title';
+    title.textContent = engine.name;
+    const category = document.createElement('small');
+    category.textContent = `Modèle moteur · ${variants.length + 1} variantes`;
+    summary.append(icon, title, category);
+    const children = document.createElement('div');
+    children.className = 'model-tree-children';
+    children.append(createBuiltInModelCard(engine, true));
+    let visibleVariants = 0;
+    variants.forEach(model => {
+        if (!selectedFamilies.includes(model.equation.family)) {
+            return;
+        }
+        visibleVariants += 1;
+        children.append(createMacTutorModelCard(model, true));
+    });
+    details.append(summary, children);
+    drawModelIcon(icon, engine);
+    return { element: details, visibleVariants };
 }
 
 function updateModelCardSelection() {
@@ -173,14 +205,22 @@ function renderModelGallery() {
         return;
     }
     const selectedFamilies = macTutorModelsApi ? getSelectedMacTutorFamilies() : [];
+    const curveTrees = macTutorModelsApi ? macTutorModelsApi.curveTrees : {};
     gallery.replaceChildren();
+    let visibleMacTutorCurves = 0;
     modelsApi.models.forEach(model => {
+        const variants = curveTrees[model.id];
+        if (variants) {
+            const tree = createCurveTree(model, variants, selectedFamilies);
+            visibleMacTutorCurves += tree.visibleVariants;
+            gallery.append(tree.element);
+            return;
+        }
         gallery.append(createBuiltInModelCard(model));
     });
-    let visibleMacTutorCurves = 0;
     if (macTutorModelsApi) {
         macTutorModelsApi.models.forEach(model => {
-            if (!selectedFamilies.includes(model.equation.family)) {
+            if (model.engineId || !selectedFamilies.includes(model.equation.family)) {
                 return;
             }
             visibleMacTutorCurves += 1;
@@ -189,7 +229,7 @@ function renderModelGallery() {
     }
     const count = document.getElementById('model-gallery-count');
     if (count) {
-        count.textContent = `${modelsApi.models.length + visibleMacTutorCurves} modèles traçables · ${visibleMacTutorCurves} courbes MacTutor`;
+        count.textContent = `${modelsApi.models.length + visibleMacTutorCurves} modèles traçables · ${visibleMacTutorCurves} variantes MacTutor`;
     }
     const empty = document.getElementById('model-gallery-empty');
     if (empty) {

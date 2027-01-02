@@ -138,9 +138,9 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=13'));
-assert.ok(index.includes('js/mactutor.js?v=13'));
-assert.ok(index.includes('js/mactutor-models.js?v=13'));
+assert.ok(index.includes('js/models.js?v=14'));
+assert.ok(index.includes('js/mactutor.js?v=14'));
+assert.ok(index.includes('js/mactutor-models.js?v=14'));
 assert.ok(!index.includes('id="mactutor-catalog"'));
 assert.ok(!index.includes('id="mactutor-grid"'));
 assert.ok(index.includes('id="model-filters"'));
@@ -287,8 +287,11 @@ document.querySelector = selector => {
 app.initializeModelGallery();
 assert.equal(elements['model-filters'].children.length, 4);
 assert.equal(elements['model-gallery'].children.length, 72);
-assert.match(elements['model-gallery-count'].textContent, /72 modèles traçables · 52 courbes MacTutor/);
-assert.equal(elements['model-gallery'].children[20].children[1].href, macTutorModels.models[0].source);
+assert.match(elements['model-gallery-count'].textContent, /83 modèles traçables · 63 variantes MacTutor/);
+assert.equal(elements['model-gallery'].children.filter(child => child.className === 'model-tree').length, 11);
+const astroidTree = elements['model-gallery'].children.find(tree => tree.className === 'model-tree' && tree.children[0].children[1]?.textContent === 'Astroïde');
+assert.equal(astroidTree.children[1].children.length, 2);
+assert.equal(elements['model-gallery'].children[20].children[1].href, macTutorModels.models.find(model => !model.engineId).source);
 app.selectMacTutorModel('Circle');
 assert.equal(app.state.selectedModelId, 'mactutor-Circle');
 assert.equal(elements['model-parameters'].hidden, false);
@@ -317,6 +320,9 @@ elements['model-filters'].children
 app.renderModelGallery();
 assert.equal(elements['model-gallery'].children.length, 20);
 assert.equal(elements['model-gallery-empty'].hidden, false);
+assert.ok(elements['model-gallery'].children
+    .filter(child => child.className === 'model-tree')
+    .every(tree => tree.children[1].children.length === 1));
 
 operations.length = 0;
 app.state.elements = [{

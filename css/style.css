@@ -162,6 +162,51 @@ section h2 {
     width: 100%;
 }
 
+.model-tree {
+    grid-column: 1 / -1;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+}
+
+.model-tree-summary {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem;
+    cursor: pointer;
+    list-style: none;
+}
+
+.model-tree-summary::-webkit-details-marker {
+    display: none;
+}
+
+.model-tree-summary .model-icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+}
+
+.model-tree-title {
+    color: #2c3e50;
+    font-weight: 600;
+}
+
+.model-tree-summary small {
+    margin-left: auto;
+    color: #718096;
+    font-size: 0.7rem;
+}
+
+.model-tree-children {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding: 0.5rem;
+    border-top: 1px solid #e2e8f0;
+}
+
 .model-source {
     color: #2563eb;
     font-size: 0.7rem;
@@ -638,6 +683,10 @@ section h2 {
             "controls"
             "canvas"
             "elements";
+    }
+
+    .model-tree-children {
+        grid-template-columns: 1fr;
     }
 
     .calculator-header {

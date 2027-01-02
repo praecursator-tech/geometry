@@ -15,12 +15,6 @@
     if (registry && registry.registerModels) {
         registry.registerModels(api.models);
     }
-    if (registry && registry.registerAliases) {
-        const aliases = Object.fromEntries(
-            Object.entries(api.duplicateOf).map(([curveId, target]) => [`mactutor-${curveId}`, target])
-        );
-        registry.registerAliases(aliases);
-    }
 }(typeof window !== 'undefined' ? window : globalThis, function (catalog) {
     const TAU = 2 * Math.PI;
 
@@ -743,7 +737,7 @@
         };
     }
 
-    const duplicateOf = {
+    const engineByCurve = {
         Astroid: 'astroid',
         Cardioid: 'cardioid',
         Catenary: 'catenary',
@@ -757,7 +751,7 @@
         Tricuspoid: 'deltoid'
     };
 
-    const models = catalog.curves.filter(curve => !duplicateOf[curve.id]).map(curve => {
+    const models = catalog.curves.map(curve => {
         const spec = specs[curve.id];
         if (!spec) {
             throw new Error(`Modèle MacTutor manquant : ${curve.id}.`);
@@ -766,6 +760,7 @@
         return {
             id: `mactutor-${curve.id}`,
             curveId: curve.id,
+            engineId: engineByCurve[curve.id] || null,
             name: curve.name,
             category: 'MacTutor',
             variable: spec.variable,
@@ -785,10 +780,21 @@
         };
     });
 
+    const curveTrees = {};
+    models.forEach(model => {
+        if (!model.engineId) {
+            return;
+        }
+        if (!curveTrees[model.engineId]) {
+            curveTrees[model.engineId] = [];
+        }
+        curveTrees[model.engineId].push(model);
+    });
+
     function getModel(id) {
         const normalized = String(id).startsWith('mactutor-') ? id : `mactutor-${id}`;
         return models.find(model => model.id === normalized);
     }
 
-    return { models, getModel, duplicateOf };
+    return { models, getModel, curveTrees, engineByCurve };
 }));
