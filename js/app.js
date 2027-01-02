@@ -9,7 +9,6 @@ const state = {
     originY: 350,
     nextId: 1,
     selectedModelId: null,
-    selectedMacTutorId: null,
     editingElementId: null,
     isPanning: false,
     lastPointer: null
@@ -129,17 +128,17 @@ function createBuiltInModelCard(model) {
 
 function createMacTutorModelCard(curve, equations) {
     const api = window.GeometryMacTutor;
+    const model = window.GeometryModels.getModel(`mactutor-${curve.id}`);
     const wrapper = document.createElement('div');
     wrapper.className = 'model-card-wrapper';
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'model-card mactutor-model-card';
     card.dataset.modelId = `mactutor-${curve.id}`;
-    const primaryFamily = api.families.find(family => family.id === equations[0].family) || api.families[api.families.length - 1];
-    const icon = document.createElement('span');
-    icon.className = 'mactutor-model-icon';
-    icon.style.color = primaryFamily ? primaryFamily.color : '#64748b';
-    icon.textContent = primaryFamily ? primaryFamily.icon : '•';
+    const icon = document.createElement('canvas');
+    icon.width = 64;
+    icon.height = 64;
+    icon.className = 'model-icon';
     const name = document.createElement('span');
     name.textContent = curve.name;
     const category = document.createElement('small');
@@ -158,11 +157,14 @@ function createMacTutorModelCard(curve, equations) {
     sourceLink.rel = 'noopener noreferrer';
     sourceLink.textContent = 'Source MacTutor';
     wrapper.append(card, sourceLink);
+    if (model) {
+        drawModelIcon(icon, model);
+    }
     return wrapper;
 }
 
 function updateModelCardSelection() {
-    const selectedId = state.selectedMacTutorId ? `mactutor-${state.selectedMacTutorId}` : state.selectedModelId;
+    const selectedId = state.selectedModelId;
     document.querySelectorAll('.model-card').forEach(card => {
         card.classList.toggle('selected', card.dataset.modelId === selectedId);
     });
@@ -193,7 +195,7 @@ function renderModelGallery() {
     }
     const count = document.getElementById('model-gallery-count');
     if (count) {
-        count.textContent = `${modelsApi.models.length} modèles interactifs · ${visibleMacTutorCurves} courbe(s) MacTutor`;
+        count.textContent = `${modelsApi.models.length + visibleMacTutorCurves} modèles traçables · ${visibleMacTutorCurves} courbes MacTutor`;
     }
     const empty = document.getElementById('model-gallery-empty');
     if (empty) {
@@ -242,47 +244,7 @@ function createMacTutorEquationBlock(equation) {
 }
 
 function selectMacTutorModel(id) {
-    const api = window.GeometryMacTutor;
-    const curve = api && api.curves.find(item => item.id === id);
-    const container = document.getElementById('model-parameters');
-    if (!curve || !container) {
-        return;
-    }
-    state.selectedModelId = null;
-    state.selectedMacTutorId = id;
-    state.editingElementId = null;
-    updateModelCardSelection();
-    container.replaceChildren();
-    container.hidden = false;
-    const title = document.createElement('h4');
-    title.textContent = curve.name;
-    const variable = document.createElement('p');
-    variable.className = 'model-variable';
-    variable.textContent = 'Courbe de référence MacTutor';
-    const formulaReminder = document.createElement('span');
-    formulaReminder.className = 'model-formula-reminder';
-    const firstEquation = curve.equations.find(equation => equation.tex.length);
-    formulaReminder.textContent = firstEquation ? firstEquation.tex.join(' ; ') : 'Aucune équation affichée sur cette fiche.';
-    variable.append(formulaReminder);
-    container.append(title, variable);
-    const equations = document.createElement('div');
-    equations.className = 'mactutor-equations';
-    curve.equations.forEach(equation => {
-        equations.append(createMacTutorEquationBlock(equation));
-    });
-    container.append(equations);
-    const sourceLink = document.createElement('a');
-    sourceLink.className = 'model-source';
-    sourceLink.href = curve.url;
-    sourceLink.target = '_blank';
-    sourceLink.rel = 'noopener noreferrer';
-    sourceLink.textContent = 'Source MacTutor';
-    container.append(sourceLink);
-    const note = document.createElement('p');
-    note.className = 'model-reference-note';
-    note.textContent = 'Cette fiche est une référence géométrique ; consultez les équations et la source MacTutor.';
-    container.append(note);
-    hideModelDocumentation();
+    selectModel(`mactutor-${id}`);
 }
 
 function drawModelIcon(canvas, model, overrides = {}) {
@@ -379,7 +341,6 @@ function selectModel(id, parameters = null, elementId = null) {
         return;
     }
     state.selectedModelId = id;
-    state.selectedMacTutorId = null;
     state.editingElementId = elementId;
     updateModelCardSelection();
     const container = document.getElementById('model-parameters');
@@ -416,6 +377,21 @@ function selectModel(id, parameters = null, elementId = null) {
     addButton.addEventListener('click', addSelectedModel);
     actions.appendChild(addButton);
     container.append(title, variable, fields, actions);
+    if (model.curve) {
+        const equations = document.createElement('div');
+        equations.className = 'mactutor-equations';
+        model.curve.equations.forEach(equation => {
+            equations.append(createMacTutorEquationBlock(equation));
+        });
+        container.append(equations);
+        const sourceLink = document.createElement('a');
+        sourceLink.className = 'model-source';
+        sourceLink.href = model.source;
+        sourceLink.target = '_blank';
+        sourceLink.rel = 'noopener noreferrer';
+        sourceLink.textContent = 'Source MacTutor';
+        container.append(sourceLink);
+    }
     if (elementId && container.scrollIntoView) {
         container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }

@@ -168,16 +168,6 @@ section h2 {
     text-align: center;
 }
 
-.mactutor-model-icon {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 56px;
-    font-family: 'Courier New', monospace;
-    font-size: 1.5rem;
-    font-weight: bold;
-}
-
 .mactutor-equations {
     margin-top: 0.75rem;
 }
@@ -235,8 +225,7 @@ section h2 {
     overflow-wrap: anywhere;
 }
 
-.mactutor-equation p,
-.model-reference-note {
+.mactutor-equation p {
     margin: 0.25rem 0;
     color: #718096;
     font-size: 0.8rem;
