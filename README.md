@@ -17,8 +17,8 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
-- Galerie unifiée de 83 modèles 2D traçables : 20 modèles interactifs d’origine et 63 courbes MacTutor, avec icônes, curseurs, filtres par famille et liens sources
-- Les équations MacTutor (87 blocs, 88 expressions) s’affichent dans le panneau du modèle sélectionné, sans interface de catalogue séparée
+- Galerie unifiée de 72 modèles 2D uniques et traçables : 20 modèles d’origine et 52 courbes MacTutor, avec 11 doublons MacTutor fusionnés vers leurs modèles canoniques
+- Une seule équation fonctionnelle est choisie et affichée par modèle MacTutor, avec ses paramètres, son icône, ses filtres et son lien source
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -53,7 +53,7 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 │   ├── expression.js    # Parseur et évaluateur d’expressions
 │   ├── models.js        # Échantillonneurs des 20 modèles 2D interactifs
 │   ├── mactutor.js      # Données MacTutor et familles d’équations
-│   ├── mactutor-models.js # Échantillonneurs des 63 courbes MacTutor
+│   ├── mactutor-models.js # Échantillonneurs des 52 courbes MacTutor uniques
 │   └── app.js           # Canevas, galerie unifiée et interactions
 ├── tests/
 │   ├── expression.test.js
@@ -71,7 +71,7 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, choisissez un modèle interactif, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Les cases à cocher filtrent les courbes MacTutor par famille cartésienne, paramétrique, polaire ou autre ; les modèles interactifs restent visibles. Les 63 courbes MacTutor sont traçables : sélectionnez-en une, ajustez ses paramètres, puis cliquez sur **Tracer le modèle**. Ses équations et son lien source restent affichés dans le panneau du modèle. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
+Dans la galerie **Modèles 2D**, choisissez un modèle interactif, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Les cases à cocher filtrent les courbes MacTutor selon leur équation de travail cartésienne, paramétrique, polaire ou autre ; les modèles d’origine restent visibles. Les 52 courbes MacTutor uniques sont traçables : sélectionnez-en une, ajustez ses paramètres, puis cliquez sur **Tracer le modèle**. Une seule équation et le lien source restent affichés dans le panneau du modèle. Les 11 doublons MacTutor sont des alias des modèles d’origine et ne créent pas de carte supplémentaire. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -85,7 +85,7 @@ Les équations et les noms des courbes MacTutor de la galerie sont issus de [Mac
 
 ## Cache
 
-Les assets sont référencés avec `?v=12`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=13`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 

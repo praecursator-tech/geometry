@@ -4,7 +4,7 @@ const vm = require('node:vm');
 const expressions = require('../js/expression.js');
 const models = require('../js/models.js');
 const macTutor = require('../js/mactutor.js');
-require('../js/mactutor-models.js');
+const macTutorModels = require('../js/mactutor-models.js');
 
 const operations = [];
 const context2d = new Proxy({}, {
@@ -124,7 +124,7 @@ const document = {
     },
     createElement
 };
-const browserWindow = { GeometryExpression: expressions, GeometryModels: models, GeometryMacTutor: macTutor };
+const browserWindow = { GeometryExpression: expressions, GeometryModels: models, GeometryMacTutor: macTutor, GeometryMacTutorModels: macTutorModels };
 const context = vm.createContext({ window: browserWindow, document, console });
 vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
@@ -138,9 +138,9 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=12'));
-assert.ok(index.includes('js/mactutor.js?v=12'));
-assert.ok(index.includes('js/mactutor-models.js?v=12'));
+assert.ok(index.includes('js/models.js?v=13'));
+assert.ok(index.includes('js/mactutor.js?v=13'));
+assert.ok(index.includes('js/mactutor-models.js?v=13'));
 assert.ok(!index.includes('id="mactutor-catalog"'));
 assert.ok(!index.includes('id="mactutor-grid"'));
 assert.ok(index.includes('id="model-filters"'));
@@ -286,24 +286,27 @@ document.querySelector = selector => {
 };
 app.initializeModelGallery();
 assert.equal(elements['model-filters'].children.length, 4);
-assert.equal(elements['model-gallery'].children.length, 83);
-assert.match(elements['model-gallery-count'].textContent, /83 modèles traçables · 63 courbes MacTutor/);
-assert.equal(elements['model-gallery'].children[20].children[1].href, macTutor.curves[0].url);
-app.selectMacTutorModel('Astroid');
-assert.equal(app.state.selectedModelId, 'mactutor-Astroid');
+assert.equal(elements['model-gallery'].children.length, 72);
+assert.match(elements['model-gallery-count'].textContent, /72 modèles traçables · 52 courbes MacTutor/);
+assert.equal(elements['model-gallery'].children[20].children[1].href, macTutorModels.models[0].source);
+app.selectMacTutorModel('Circle');
+assert.equal(app.state.selectedModelId, 'mactutor-Circle');
 assert.equal(elements['model-parameters'].hidden, false);
 assert.ok(elements['model-parameters'].children.length >= 5);
+const equationPanel = elements['model-parameters'].children.find(child => child.className === 'mactutor-equations');
+assert.equal(equationPanel.children.length, 1);
+assert.equal(equationPanel.children[0].children.filter(child => child.tagName === 'CODE').length, 1);
 const elementCountBeforeMacTutorTrace = app.state.elements.length;
 app.addSelectedModel();
 assert.equal(app.state.elements.length, elementCountBeforeMacTutorTrace + 1);
-assert.equal(app.state.elements.at(-1).modelId, 'mactutor-Astroid');
+assert.equal(app.state.elements.at(-1).modelId, 'mactutor-Circle');
 assert.ok(app.state.elements.at(-1).points.some(Boolean));
 const cartesianCheckbox = elements['model-filters'].children
     .flatMap(label => label.children)
     .find(child => child.type === 'checkbox' && child.value === 'cartesian');
 cartesianCheckbox.checked = false;
 app.renderModelGallery();
-assert.ok(elements['model-gallery'].children.length < 83);
+assert.ok(elements['model-gallery'].children.length < 72);
 assert.ok(elements['model-gallery'].children.length >= 20);
 elements['model-filters'].children
     .flatMap(label => label.children)

@@ -126,15 +126,17 @@ function createBuiltInModelCard(model) {
     return card;
 }
 
-function createMacTutorModelCard(curve, equations) {
+function createMacTutorModelCard(model) {
     const api = window.GeometryMacTutor;
-    const model = window.GeometryModels.getModel(`mactutor-${curve.id}`);
+    const curve = model.curve;
+    const equation = model.equation;
+    const family = api.families.find(item => item.id === equation.family);
     const wrapper = document.createElement('div');
     wrapper.className = 'model-card-wrapper';
     const card = document.createElement('button');
     card.type = 'button';
     card.className = 'model-card mactutor-model-card';
-    card.dataset.modelId = `mactutor-${curve.id}`;
+    card.dataset.modelId = model.id;
     const icon = document.createElement('canvas');
     icon.width = 64;
     icon.height = 64;
@@ -142,24 +144,17 @@ function createMacTutorModelCard(curve, equations) {
     const name = document.createElement('span');
     name.textContent = curve.name;
     const category = document.createElement('small');
-    const familyLabels = equations
-        .map(equation => api.families.find(family => family.id === equation.family))
-        .filter(Boolean)
-        .map(family => family.label)
-        .filter((label, index, labels) => labels.indexOf(label) === index);
-    category.textContent = `MacTutor · ${familyLabels.join(' · ')}`;
+    category.textContent = `MacTutor · ${family ? family.label : equation.family}`;
     card.append(icon, name, category);
-    card.addEventListener('click', () => selectMacTutorModel(curve.id));
+    card.addEventListener('click', () => selectModel(model.id));
     const sourceLink = document.createElement('a');
     sourceLink.className = 'model-source';
-    sourceLink.href = curve.url;
+    sourceLink.href = model.source;
     sourceLink.target = '_blank';
     sourceLink.rel = 'noopener noreferrer';
     sourceLink.textContent = 'Source MacTutor';
     wrapper.append(card, sourceLink);
-    if (model) {
-        drawModelIcon(icon, model);
-    }
+    drawModelIcon(icon, model);
     return wrapper;
 }
 
@@ -173,24 +168,23 @@ function updateModelCardSelection() {
 function renderModelGallery() {
     const gallery = document.getElementById('model-gallery');
     const modelsApi = window.GeometryModels;
-    const macTutorApi = window.GeometryMacTutor;
+    const macTutorModelsApi = window.GeometryMacTutorModels;
     if (!gallery || !modelsApi) {
         return;
     }
-    const selectedFamilies = macTutorApi ? getSelectedMacTutorFamilies() : [];
+    const selectedFamilies = macTutorModelsApi ? getSelectedMacTutorFamilies() : [];
     gallery.replaceChildren();
     modelsApi.models.forEach(model => {
         gallery.append(createBuiltInModelCard(model));
     });
     let visibleMacTutorCurves = 0;
-    if (macTutorApi) {
-        macTutorApi.curves.forEach(curve => {
-            const equations = curve.equations.filter(equation => selectedFamilies.includes(equation.family));
-            if (!equations.length) {
+    if (macTutorModelsApi) {
+        macTutorModelsApi.models.forEach(model => {
+            if (!selectedFamilies.includes(model.equation.family)) {
                 return;
             }
             visibleMacTutorCurves += 1;
-            gallery.append(createMacTutorModelCard(curve, equations));
+            gallery.append(createMacTutorModelCard(model));
         });
     }
     const count = document.getElementById('model-gallery-count');
@@ -199,7 +193,7 @@ function renderModelGallery() {
     }
     const empty = document.getElementById('model-gallery-empty');
     if (empty) {
-        empty.hidden = !macTutorApi || visibleMacTutorCurves > 0;
+        empty.hidden = !macTutorModelsApi || visibleMacTutorCurves > 0;
     }
     updateModelCardSelection();
 }
@@ -230,11 +224,9 @@ function createMacTutorEquationBlock(equation) {
     meta.append(label, badge);
     block.append(meta);
     if (equation.tex.length) {
-        equation.tex.forEach(tex => {
-            const code = document.createElement('code');
-            code.textContent = tex;
-            block.append(code);
-        });
+        const code = document.createElement('code');
+        code.textContent = equation.tex.join(', ');
+        block.append(code);
     } else {
         const note = document.createElement('p');
         note.textContent = 'Aucune équation affichée sur cette fiche.';
@@ -340,7 +332,7 @@ function selectModel(id, parameters = null, elementId = null) {
     if (!model) {
         return;
     }
-    state.selectedModelId = id;
+    state.selectedModelId = model.id;
     state.editingElementId = elementId;
     updateModelCardSelection();
     const container = document.getElementById('model-parameters');
@@ -380,9 +372,7 @@ function selectModel(id, parameters = null, elementId = null) {
     if (model.curve) {
         const equations = document.createElement('div');
         equations.className = 'mactutor-equations';
-        model.curve.equations.forEach(equation => {
-            equations.append(createMacTutorEquationBlock(equation));
-        });
+        equations.append(createMacTutorEquationBlock(model.equation));
         container.append(equations);
         const sourceLink = document.createElement('a');
         sourceLink.className = 'model-source';

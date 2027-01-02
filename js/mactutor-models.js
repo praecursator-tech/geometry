@@ -15,6 +15,12 @@
     if (registry && registry.registerModels) {
         registry.registerModels(api.models);
     }
+    if (registry && registry.registerAliases) {
+        const aliases = Object.fromEntries(
+            Object.entries(api.duplicateOf).map(([curveId, target]) => [`mactutor-${curveId}`, target])
+        );
+        registry.registerAliases(aliases);
+    }
 }(typeof window !== 'undefined' ? window : globalThis, function (catalog) {
     const TAU = 2 * Math.PI;
 
@@ -723,11 +729,40 @@
         )
     };
 
-    const models = catalog.curves.map(curve => {
+    function selectEquation(curve, spec) {
+        const preferredFamily = spec.variable === 'θ' ? 'polar' : spec.variable === 't' ? 'parametric' : 'cartesian';
+        const equation = curve.equations.find(item => item.family === preferredFamily && item.tex.length)
+            || curve.equations.find(item => item.tex.length);
+        if (equation) {
+            return equation;
+        }
+        return {
+            label: 'Équation cartésienne de travail',
+            family: 'cartesian',
+            tex: [spec.formula]
+        };
+    }
+
+    const duplicateOf = {
+        Astroid: 'astroid',
+        Cardioid: 'cardioid',
+        Catenary: 'catenary',
+        Epicycloid: 'epicycloid',
+        Equiangular: 'log-spiral',
+        Lame: 'superellipse',
+        Lemniscate: 'lemniscate',
+        Lissajous: 'lissajous',
+        Rhodonea: 'rose',
+        Tractrix: 'tractrix',
+        Tricuspoid: 'deltoid'
+    };
+
+    const models = catalog.curves.filter(curve => !duplicateOf[curve.id]).map(curve => {
         const spec = specs[curve.id];
         if (!spec) {
             throw new Error(`Modèle MacTutor manquant : ${curve.id}.`);
         }
+        const equation = selectEquation(curve, spec);
         return {
             id: `mactutor-${curve.id}`,
             curveId: curve.id,
@@ -735,7 +770,8 @@
             category: 'MacTutor',
             variable: spec.variable,
             parameters: spec.parameters,
-            formula: curve.equations.flatMap(equation => equation.tex).join(' ; ') || spec.formula,
+            formula: equation.tex.join(', ') || spec.formula,
+            equation,
             source: curve.url,
             curve,
             documentation: {
@@ -754,5 +790,5 @@
         return models.find(model => model.id === normalized);
     }
 
-    return { models, getModel };
+    return { models, getModel, duplicateOf };
 }));
