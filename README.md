@@ -17,7 +17,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
-- Galerie de 20 modèles 2D avec icônes et paramètres modifiables
+- Galerie de 20 modèles 2D indépendants du clavier, avec icônes et paramètres modifiables
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
 - Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
@@ -64,7 +64,7 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Sous le clavier, choisissez un modèle 2D, ajustez ses paramètres puis cliquez sur **Tracer le modèle**. La variable liée au modèle est indiquée au-dessus des champs de paramètres.
+Dans la galerie **Modèles 2D**, choisissez un modèle, ajustez ses paramètres puis cliquez sur **Tracer le modèle**. La galerie reste accessible lorsque le clavier est fermé avec **Fermer**. La variable liée au modèle est indiquée au-dessus des champs de paramètres.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -74,7 +74,7 @@ Les modèles 14 et 15 utilisent respectivement leur version paramétrique modul�
 
 ## Cache
 
-Les assets sont référencés avec `?v=5`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=6`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
