@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=8">
+    <link rel="stylesheet" href="css/style.css?v=9">
 </head>
 <body>
     <header>
@@ -76,7 +76,7 @@
                 <div class="calculator-actions">
                     <button type="button" data-action="evaluate">Calculer</button>
                     <button type="button" data-action="plot">Tracer / Ajouter</button>
-                    <button type="button" data-action="close">Fermer</button>
+                    <button type="button" class="calculator-close" data-action="close" aria-label="Fermer le clavier">×</button>
                 </div>
             </div>
             <div id="model-gallery-section">
@@ -95,6 +95,13 @@
             </div>
             <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
             <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
+            <div id="model-documentation" role="region" aria-labelledby="documentation-title" hidden>
+                <div class="documentation-header">
+                    <h3 id="documentation-title">Documentation du modèle</h3>
+                    <button type="button" id="close-documentation" class="documentation-close" aria-label="Fermer la documentation">×</button>
+                </div>
+                <div id="documentation-content"></div>
+            </div>
         </section>
 
         <section id="elements-list">
@@ -116,8 +123,8 @@
         </ul>
     </footer>
 
-    <script src="js/expression.js?v=8"></script>
-    <script src="js/models.js?v=8"></script>
-    <script src="js/app.js?v=8"></script>
+    <script src="js/expression.js?v=9"></script>
+    <script src="js/models.js?v=9"></script>
+    <script src="js/app.js?v=9"></script>
 </body>
 </html>

@@ -183,6 +183,42 @@ section h2 {
     font-size: 0.85rem;
 }
 
+#model-documentation {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
+}
+
+#model-documentation[hidden] {
+    display: none;
+}
+
+.documentation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.documentation-header h3 {
+    margin: 0;
+    color: #2c3e50;
+    font-size: 0.95rem;
+}
+
+#documentation-content h4 {
+    margin: 0.65rem 0 0.2rem;
+    color: #2c3e50;
+    font-size: 0.85rem;
+}
+
+#documentation-content p {
+    margin: 0 0 0.5rem;
+    color: #475569;
+    font-size: 0.85rem;
+    line-height: 1.5;
+}
+
 #geometry-canvas {
     display: block;
     width: 100%;
@@ -218,6 +254,25 @@ section h2 {
 
 #elements li.empty {
     color: #718096;
+}
+
+.element-label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.element-name {
+    font-weight: 600;
+}
+
+.element-formula {
+    display: block;
+    margin-top: 0.15rem;
+    color: #64748b;
+    font-family: 'Courier New', monospace;
+    font-size: 0.78rem;
+    line-height: 1.4;
 }
 
 #elements li button {
@@ -369,6 +424,14 @@ section h2 {
     font-size: 0.75rem;
 }
 
+.model-formula-reminder {
+    display: block;
+    margin-top: 0.2rem;
+    color: #475569;
+    font-family: 'Courier New', monospace;
+    font-size: 0.75rem;
+}
+
 .model-parameter-fields {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -387,6 +450,28 @@ section h2 {
     padding: 0.3rem;
     border: 1px solid #cbd5e1;
     border-radius: 4px;
+}
+
+.calculator-close,
+.documentation-close {
+    flex-shrink: 0;
+    padding: 0 0.5rem;
+    background: none;
+    border: none;
+    color: #dc2626;
+    cursor: pointer;
+    font-size: 1.2rem;
+}
+
+.calculator-close:hover,
+.documentation-close:hover {
+    color: #991b1b;
+}
+
+.calculator-close:focus-visible,
+.documentation-close:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
 }
 
 .model-parameter-fields input[type='range'] {

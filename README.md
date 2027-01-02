@@ -19,6 +19,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Galerie de 20 modèles 2D indépendants du clavier, avec icônes et curseurs de paramètres de la borne minimale à la borne maximale
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
+- Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
 - Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
@@ -65,7 +66,7 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, choisissez un modèle, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer. La galerie reste accessible lorsque le clavier est fermé avec **Fermer**.
+Dans la galerie **Modèles 2D**, choisissez un modèle, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -75,7 +76,7 @@ Les modèles 14 et 15 utilisent respectivement leur version paramétrique modul�
 
 ## Cache
 
-Les assets sont référencés avec `?v=8`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=9`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
