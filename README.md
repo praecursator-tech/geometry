@@ -18,6 +18,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Galerie de 20 modèles 2D indépendants du clavier, avec icônes et curseurs de paramètres de la borne minimale à la borne maximale
+- Catalogue MacTutor de 63 courbes et 87 blocs d’équations, avec familles, cases à cocher de filtrage et liens sources
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -51,10 +52,12 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 ├── js/
 │   ├── expression.js    # Parseur et évaluateur d’expressions
 │   ├── models.js        # Échantillonneurs des 20 modèles 2D
-│   └── app.js           # Canevas, galerie et interactions
+│   ├── mactutor.js      # Catalogue MacTutor et familles d’équations
+│   └── app.js           # Canevas, galeries et interactions
 ├── tests/
 │   ├── expression.test.js
 │   ├── models.test.js
+│   ├── mactutor.test.js
 │   ├── app.test.js
 │   └── cache.test.js
 └── README.md
@@ -74,17 +77,23 @@ Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez
 
 Les modèles 14 et 15 utilisent respectivement leur version paramétrique modulée et leur version de Bézier composite 2D. La clothoïde est calculée par intégration numérique. Le modèle 20 utilise des phases déterministes issues du paramètre `seed` et des amplitudes `amplitude / n`.
 
+## Copyright / Source
+
+Les équations et les noms des courbes du catalogue MacTutor sont issus de [MacTutor History of Mathematics — Famous Curves Index](https://mathshistory.st-andrews.ac.uk/Curves/), University of St Andrews. Le site indique une licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) sauf mention contraire ; consultez ses [informations de copyright](https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/). Les classifications, les descriptions et cette interface sont originales. Les images du site ne sont pas reproduites.
+
 ## Cache
 
-Les assets sont référencés avec `?v=9`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=10`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
 ```bash
 node tests/expression.test.js
 node tests/models.test.js
+node tests/mactutor.test.js
 node tests/app.test.js
 node tests/cache.test.js
 node --check js/models.js
+node --check js/mactutor.js
 node --check sw.js
 ```
