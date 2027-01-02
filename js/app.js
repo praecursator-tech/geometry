@@ -13,6 +13,7 @@ const state = {
     galleryView: 'genre',
     engineParameters: {},
     enginePreset: {},
+    engineOpen: { A: true },
     enginePreview: null,
     animationFrame: null,
     isPanning: false,
@@ -287,6 +288,28 @@ function drawEnginePreview(canvas, engine) {
     drawPointsIcon(canvas, points);
 }
 
+function updateEnginePreset(engine, preset) {
+    const api = window.GeometryCurveEngines;
+    state.enginePreset[engine.id] = preset.id;
+    state.engineParameters[engine.id] = api.getPresetParameters(engine.id, preset.id);
+    const values = state.engineParameters[engine.id];
+    document.querySelectorAll(`input[data-engine-id="${engine.id}"]`).forEach(input => {
+        const value = values[input.dataset.engineParameter];
+        if (value === undefined) {
+            return;
+        }
+        input.value = value;
+        const output = input.parentNode && input.parentNode.querySelector('output');
+        if (output) {
+            output.textContent = formatNumber(Number(value));
+        }
+    });
+    const preview = document.querySelector(`canvas[data-engine-preview="${engine.id}"]`);
+    if (preview) {
+        drawEnginePreview(preview, engine);
+    }
+}
+
 function renderEngineGallery() {
     const gallery = document.getElementById('model-gallery');
     const api = window.GeometryCurveEngines;
@@ -297,7 +320,10 @@ function renderEngineGallery() {
     api.engines.forEach(engine => {
         const details = document.createElement('details');
         details.className = 'engine-card';
-        details.open = engine.id === 'A';
+        details.open = Boolean(state.engineOpen[engine.id]);
+        details.addEventListener('toggle', () => {
+            state.engineOpen[engine.id] = details.open;
+        });
         const summary = document.createElement('summary');
         summary.className = 'engine-summary';
         const title = document.createElement('span');
@@ -313,9 +339,12 @@ function renderEngineGallery() {
         preview.width = 320;
         preview.height = 180;
         preview.className = 'engine-preview';
+        preview.dataset.enginePreview = engine.id;
         const presetId = state.enginePreset[engine.id] || engine.presets[0].id;
         state.enginePreset[engine.id] = presetId;
-        state.engineParameters[engine.id] = api.getPresetParameters(engine.id, presetId);
+        if (!state.engineParameters[engine.id]) {
+            state.engineParameters[engine.id] = api.getPresetParameters(engine.id, presetId);
+        }
         const fields = document.createElement('div');
         fields.className = 'model-parameter-fields';
         engine.parameters.forEach(definition => {
@@ -338,9 +367,7 @@ function renderEngineGallery() {
             button.className = 'engine-preset-button';
             button.textContent = preset.name;
             button.addEventListener('click', () => {
-                state.enginePreset[engine.id] = preset.id;
-                state.engineParameters[engine.id] = api.getPresetParameters(engine.id, preset.id);
-                renderEngineGallery();
+                updateEnginePreset(engine, preset);
                 selectModel(preset.id);
             });
             presetList.append(button);
