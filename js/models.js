@@ -573,7 +573,7 @@
         if (model && model.documentation) {
             return model.documentation;
         }
-        return documentations[id] || {
+        return (model && documentations[model.id]) || documentations[id] || {
             history: 'Documentation historique non disponible.',
             discovery: 'Aucune découverte documentée.',
             applications: 'Applications à documenter.'
@@ -582,7 +582,7 @@
 
     function getFormula(id) {
         const model = getModel(id);
-        return (model && model.formula) || formulas[id] || '';
+        return (model && model.formula) || (model && formulas[model.id]) || formulas[id] || '';
     }
 
     function getModel(id) {
