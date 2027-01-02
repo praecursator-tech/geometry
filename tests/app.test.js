@@ -51,20 +51,42 @@ function createList() {
     };
 }
 
-function createElement() {
-    return {
+function createElement(tagName = 'div') {
+    const element = {
         children: [],
         style: {},
+        dataset: {},
         textContent: '',
         listeners: {},
         append(...children) {
             this.children.push(...children);
         },
+        appendChild(child) {
+            this.children.push(child);
+        },
+        replaceChildren() {
+            this.children = [];
+        },
         addEventListener(type, callback) {
             this.listeners[type] = callback;
         },
-        setAttribute() {}
+        setAttribute() {},
+        getContext() {
+            return context2d;
+        }
     };
+    element.classList = {
+        toggle(name, force) {
+            const classes = new Set((element.className || '').split(/\s+/).filter(Boolean));
+            if (force) {
+                classes.add(name);
+            } else {
+                classes.delete(name);
+            }
+            element.className = Array.from(classes).join(' ');
+        }
+    };
+    return element;
 }
 
 const elements = {
@@ -72,11 +94,11 @@ const elements = {
     'model-gallery-section': { hidden: false },
     'model-documentation': { hidden: true },
     'documentation-content': createList(),
-    'mactutor-stats': { textContent: '' },
-    'mactutor-filters': createList(),
-    'mactutor-grid': createList(),
-    'mactutor-count': { textContent: '' },
-    'mactutor-empty': { hidden: true },
+    'model-gallery': createList(),
+    'model-filters': createList(),
+    'model-gallery-count': { textContent: '' },
+    'model-gallery-empty': { hidden: true },
+    'model-parameters': createList(),
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -103,9 +125,11 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=10'));
-assert.ok(index.includes('js/mactutor.js?v=10'));
-assert.ok(index.includes('id="mactutor-catalog"'));
+assert.ok(index.includes('js/models.js?v=11'));
+assert.ok(index.includes('js/mactutor.js?v=11'));
+assert.ok(!index.includes('id="mactutor-catalog"'));
+assert.ok(!index.includes('id="mactutor-grid"'));
+assert.ok(index.includes('id="model-filters"'));
 assert.ok(index.includes('CC BY-SA 4.0'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
@@ -218,32 +242,52 @@ app.hideModelDocumentation();
 assert.equal(elements['model-documentation'].hidden, true);
 
 document.querySelectorAll = selector => {
-    if (selector === '#mactutor-filters input[type="checkbox"]:checked') {
-        return elements['mactutor-filters'].children
+    if (selector === '#model-filters input[type="checkbox"]:checked') {
+        return elements['model-filters'].children
             .flatMap(label => label.children)
             .filter(child => child.type === 'checkbox' && child.checked);
     }
+    if (selector === '.model-card') {
+        const cards = [];
+        const visit = node => {
+            if (!node) {
+                return;
+            }
+            if ((node.className || '').split(/\s+/).includes('model-card')) {
+                cards.push(node);
+            }
+            (node.children || []).forEach(visit);
+        };
+        visit(elements['model-gallery']);
+        return cards;
+    }
     return [];
 };
-app.initializeMacTutorCatalog();
-assert.equal(elements['mactutor-filters'].children.length, 4);
-assert.equal(elements['mactutor-grid'].children.length, 63);
-assert.match(elements['mactutor-stats'].textContent, /63 courbes/);
-const cartesianCheckbox = elements['mactutor-filters'].children
+app.initializeModelGallery();
+assert.equal(elements['model-filters'].children.length, 4);
+assert.equal(elements['model-gallery'].children.length, 83);
+assert.match(elements['model-gallery-count'].textContent, /20 modèles interactifs · 63 courbe/);
+assert.equal(elements['model-gallery'].children[20].children[1].href, macTutor.curves[0].url);
+app.selectMacTutorModel('Astroid');
+assert.equal(app.state.selectedMacTutorId, 'Astroid');
+assert.equal(elements['model-parameters'].hidden, false);
+assert.ok(elements['model-parameters'].children.length >= 5);
+const cartesianCheckbox = elements['model-filters'].children
     .flatMap(label => label.children)
     .find(child => child.type === 'checkbox' && child.value === 'cartesian');
 cartesianCheckbox.checked = false;
-app.renderMacTutorCatalog();
-assert.ok(elements['mactutor-grid'].children.length < 63);
-elements['mactutor-filters'].children
+app.renderModelGallery();
+assert.ok(elements['model-gallery'].children.length < 83);
+assert.ok(elements['model-gallery'].children.length >= 20);
+elements['model-filters'].children
     .flatMap(label => label.children)
     .filter(child => child.type === 'checkbox')
     .forEach(checkbox => {
         checkbox.checked = false;
     });
-app.renderMacTutorCatalog();
-assert.equal(elements['mactutor-grid'].children.length, 0);
-assert.equal(elements['mactutor-empty'].hidden, false);
+app.renderModelGallery();
+assert.equal(elements['model-gallery'].children.length, 20);
+assert.equal(elements['model-gallery-empty'].hidden, false);
 
 operations.length = 0;
 app.state.elements = [{
