@@ -43,6 +43,9 @@ function createList() {
         },
         appendChild(child) {
             this.children.push(child);
+        },
+        append(...children) {
+            this.children.push(...children);
         }
     };
 }
@@ -66,6 +69,8 @@ function createElement() {
 const elements = {
     'formula-keypad': { hidden: true },
     'model-gallery-section': { hidden: false },
+    'model-documentation': { hidden: true },
+    'documentation-content': createList(),
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -92,9 +97,12 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=8'));
+assert.ok(index.includes('js/models.js?v=9'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
+assert.ok(index.includes('id="model-documentation"'));
+assert.ok(index.includes('class="calculator-close"'));
+assert.ok(index.includes('id="close-documentation"'));
 assert.ok(index.includes('            </div>\n            <div id="model-gallery-section">'));
 assert.equal(
     app.getElementLabel({ formula: 'Cardioïde', description: 'r = a(1 + cos θ)' }),
@@ -193,6 +201,12 @@ app.handleCalculatorAction('close');
 assert.equal(keypad.hidden, true);
 assert.equal(display.attributes['aria-expanded'], 'false');
 assert.equal(elements['model-gallery-section'].hidden, false);
+
+app.showModelDocumentation('cardioid');
+assert.equal(elements['model-documentation'].hidden, false);
+assert.equal(elements['documentation-content'].children.length, 6);
+app.hideModelDocumentation();
+assert.equal(elements['model-documentation'].hidden, true);
 
 operations.length = 0;
 app.state.elements = [{

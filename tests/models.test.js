@@ -13,6 +13,10 @@ for (const model of models.models) {
     );
     assert.ok(model.variable, `${model.id} variable`);
     assert.ok(models.getFormula(model.id), `${model.id} formula`);
+    const documentation = models.getDocumentation(model.id);
+    assert.ok(documentation.history, `${model.id} history`);
+    assert.ok(documentation.discovery, `${model.id} discovery`);
+    assert.ok(documentation.applications, `${model.id} applications`);
     const baseline = models.sampleModel(model.id, {}, 128);
     assert.ok(baseline.length >= 128, `${model.id} samples`);
     assert.ok(

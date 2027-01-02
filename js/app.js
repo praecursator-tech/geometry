@@ -71,6 +71,10 @@ function setupEventListeners() {
     if (resetViewButton) {
         resetViewButton.addEventListener('click', resetView);
     }
+    const closeDocumentationButton = document.getElementById('close-documentation');
+    if (closeDocumentationButton) {
+        closeDocumentationButton.addEventListener('click', hideModelDocumentation);
+    }
 }
 
 function initializeModelGallery() {
@@ -158,6 +162,35 @@ function createParameterSlider(definition, currentValue, onInput, onChange = onI
     return { input, output };
 }
 
+function showModelDocumentation(id) {
+    const panel = document.getElementById('model-documentation');
+    const content = document.getElementById('documentation-content');
+    if (!panel || !content || !window.GeometryModels) {
+        return;
+    }
+    const documentation = window.GeometryModels.getDocumentation(id);
+    content.replaceChildren();
+    [
+        ['Histoire', documentation.history],
+        ['Découverte', documentation.discovery],
+        ['Premières applications', documentation.applications]
+    ].forEach(([title, text]) => {
+        const heading = document.createElement('h4');
+        heading.textContent = title;
+        const paragraph = document.createElement('p');
+        paragraph.textContent = text;
+        content.append(heading, paragraph);
+    });
+    panel.hidden = false;
+}
+
+function hideModelDocumentation() {
+    const panel = document.getElementById('model-documentation');
+    if (panel) {
+        panel.hidden = true;
+    }
+}
+
 function selectModel(id, parameters = null, elementId = null) {
     const model = window.GeometryModels.getModel(id);
     if (!model) {
@@ -176,6 +209,10 @@ function selectModel(id, parameters = null, elementId = null) {
     const variable = document.createElement('p');
     variable.className = 'model-variable';
     variable.textContent = `Variable liée : ${model.variable}`;
+    const formulaReminder = document.createElement('span');
+    formulaReminder.className = 'model-formula-reminder';
+    formulaReminder.textContent = window.GeometryModels.getFormula(model.id);
+    variable.appendChild(formulaReminder);
     const fields = document.createElement('div');
     fields.className = 'model-parameter-fields';
     const values = parameters || window.GeometryModels.parameterDefaults(model);
@@ -202,6 +239,7 @@ function selectModel(id, parameters = null, elementId = null) {
         container.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
     updateSelectedModelIcon();
+    showModelDocumentation(id);
 }
 
 function getSelectedModelParameters() {
@@ -451,11 +489,21 @@ function updateElementsList() {
     state.elements.forEach(element => {
         const item = document.createElement('li');
         const label = document.createElement('span');
-        label.textContent = getElementLabel(element);
+        label.className = 'element-label';
         label.style.color = element.color;
+        const name = document.createElement('span');
+        name.className = 'element-name';
+        name.textContent = element.formula;
+        label.append(name);
+        if (element.description) {
+            const description = document.createElement('span');
+            description.className = 'element-formula';
+            description.textContent = element.description;
+            label.append(description);
+        }
         if (element.type === 'model') {
             const editModel = () => selectModel(element.modelId, element.parameters, element.id);
-            label.className = 'model-link';
+            label.classList.add('model-link');
             label.tabIndex = 0;
             label.setAttribute('role', 'button');
             label.setAttribute('aria-label', `Modifier ${getElementLabel(element)}`);
@@ -938,7 +986,9 @@ window.GeometryApp = {
     addSelectedModel,
     getElementLabel,
     updateEditedModel,
-    createParameterSlider
+    createParameterSlider,
+    showModelDocumentation,
+    hideModelDocumentation
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

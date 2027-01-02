@@ -452,6 +452,117 @@
         'harmonic-noise': 'y = Σ (amplitude/n) sin(nx + φₙ)'
     };
 
+    const documentations = {
+        'lemniscate': {
+            history: 'Courbe algébrique étudiée par Jacob Bernoulli vers 1694. Son nom vient du latin lemniscus, qui désigne un ruban.',
+            discovery: 'Jacob Bernoulli la décrit dans ses travaux de géométrie ; elle est ensuite reprise dans de nombreux traités de courbes.',
+            applications: 'Elle sert de modèle de symétrie en géométrie et inspire des motifs, des antennes et des oscillateurs.'
+        },
+        'cardioid': {
+            history: 'Courbe étudiée aux XVIIe et XVIIIe siècles, son nom vient du grec kardia, « cœur ».',
+            discovery: 'Ses propriétés de roulement et de symétrie sont explorées dans la géométrie des XVIIe et XVIIIe siècles.',
+            applications: 'Elle inspire les cames et engrenages, puis les captateurs acoustiques cardioïdes.'
+        },
+        'rose': {
+            history: 'Famille de rosaces polaires étudiée au XVIIIe siècle, notamment dans les travaux de Guido Grandi.',
+            discovery: 'Le nombre de pétales dépend de la parité et de la valeur du paramètre k.',
+            applications: 'Elle fournit des motifs pour la décoration, l’architecture et les rosaces mécaniques.'
+        },
+        'neroid': {
+            history: 'Le terme « nééroïde » n’est pas normalisé dans la littérature mathématique ; cette fiche présente la variante polaire fournie.',
+            discovery: 'La tangente introduit des replis et des asymptotes que le modèle échantillonne avec des coupures.',
+            applications: 'Elle sert d’exercice de modélisation de vague ou de coquillage et de travail sur les discontinuités.'
+        },
+        'log-spiral': {
+            history: 'Étudiée par Descartes et Torricelli au XVIIe siècle, puis nommée spira mirabilis par Jacob Bernoulli.',
+            discovery: 'Sa propriété d’autodiméthétie en fait une courbe d’accroissement naturel.',
+            applications: 'On la rencontre dans les coquillages et la phyllotaxie, puis en design et en optique.'
+        },
+        'lissajous': {
+            history: 'Décrite par Jules Antoine Lissajous au XIXe siècle à l’aide d’un dispositif optique à miroirs.',
+            discovery: 'Les rapports de fréquences et la phase produisent des figures de Lissajous variables.',
+            applications: 'Utilisée en acoustique, en électronique et sur les oscillosopes pour visualiser des vibrations.'
+        },
+        'astroid': {
+            history: 'Hypocycloïde à quatre pointes étudiée depuis le XVIIIe siècle ; son nom vient du grec aster, « étoile ».',
+            discovery: 'Sa paramétrisation en cos³t et sin³t en fait un exemple classique de courbe algébrique.',
+            applications: 'Elle inspire l’orfèvrerie, la mécanique et les motifs décoratifs.'
+        },
+        'deltoid': {
+            history: 'Hypocycloïde à trois pointes étudiée dans la géométrie du XVIIIe siècle.',
+            discovery: 'Elle résulte du roulement d’un cercle à l’intérieur d’un autre cercle.',
+            applications: 'Elle sert de modèle pour les cames, engrenages et profils géométriques.'
+        },
+        'epicycloid': {
+            history: 'Courbes de roulement étudiées depuis l’Antiquité et reprises au XVIIe siècle.',
+            discovery: 'Le rapport entre les rayons fixe le nombre de boucles et la symétrie.',
+            applications: 'Utilisée pour concevoir des engrenages, des cames et des rosaces mécaniques.'
+        },
+        'superellipse': {
+            history: 'Les superellipses généralisent les courbes de Lamé ; Piet Hein les popularise dans les années 1950.',
+            discovery: 'Le paramètre n fait passer continûment du cercle au profil proche du carré.',
+            applications: 'Utilisée en architecture, en design de meubles et dans l’aménagement de la place Sergels torg à Stockholm.'
+        },
+        'superformula': {
+            history: 'Proposée par Johan Gielis en 2003 pour décrire une grande variété de formes biologiques.',
+            discovery: 'Les exposants et le paramètre m génèrent des étoiles, fleurs et cristaux à partir d’une même équation.',
+            applications: 'Utilisée en botanique, cristallographie et design génératif.'
+        },
+        'composite-sine': {
+            history: 'La superposition d’harmoniques s’inscrit dans l’analyse de Fourier du XIXe siècle.',
+            discovery: 'L’addition de sinusoïdes de fréquences multiples produit des formes de vague complexes.',
+            applications: 'Utilisée en acoustique, en synthèse sonore et en traitement du signal.'
+        },
+        'beats': {
+            history: 'Les battements acoustiques sont observés depuis l’Antiquité et formalisés dans la physique des XVIIe et XVIIIe siècles.',
+            discovery: 'La modulation d’une onde rapide par une onde lente produit des bouffées d’amplitude.',
+            applications: 'Utilisée pour accorder les instruments et analyser les interférences d’ondes.'
+        },
+        'modulated-parametric': {
+            history: 'Cette famille généralise les trajectoires paramétriques étudiées en mécanique et en analyse des signaux.',
+            discovery: 'Les paramètres de modulation contrôlent l’irrégularité sans changer la nature paramétrique de la courbe.',
+            applications: 'Utilisée pour modéliser des trajectoires irrégulières en mécanique et en synthèse de formes.'
+        },
+        'bezier-composite': {
+            history: 'Les courbes de Bézier sont développées par Pierre Bézier chez Renault dans les années 1960, à partir de l’algorithme de de Casteljau.',
+            discovery: 'L’assemblage de segments cubiques permet de construire des gestes calligraphiques continus.',
+            applications: 'Utilisée en CAO, en design automobile et en animation vectorielle.'
+        },
+        'clothoid': {
+            history: 'Étudiée par Euler au XVIIIe siècle pour les transitions de routes et de voies ferrées ; redécouverte par Cornu en optique.',
+            discovery: 'Sa courbure varie linéairement avec la longueur d’arc, ce qui adoucit les transitions.',
+            applications: 'Utilisée en génie civil pour les routes, les rails et les charpentes, ainsi qu’en optique.'
+        },
+        'tractrix': {
+            history: 'Étudiée au XVIIe siècle, son nom vient du latin trahere, « tirer ».',
+            discovery: 'Elle modélise une charge tirée par un point mobile et appartient à la famille des courbes de poursuite.',
+            applications: 'Utilisée pour modéliser le remorquage et certaines trajectoires de poursuite.'
+        },
+        'catenary': {
+            history: 'Étudiée par Huygens, Leibniz et Johann Bernoulli vers 1690 ; son nom vient du latin catena, « chaîne ».',
+            discovery: 'La chaîne suspendue prend la forme d’un cosinus hyperbolique.',
+            applications: 'Utilisée pour les ponts suspendus, les voûtes et les structures de Gaudí.'
+        },
+        'weierstrass': {
+            history: 'Karl Weierstrass présente en 1872 un exemple rigoureux de fonction continue nulle part dérivable.',
+            discovery: 'La somme infinie de cosinus produit une courbe continue mais sans tangente bien définie.',
+            applications: 'Utilisée en analyse, en fractales et en synthèse de textures ou de signaux.'
+        },
+        'harmonic-noise': {
+            history: 'Cette variante s’appuie sur les séries d’harmoniques de Fourier du XIXe siècle ; le terme « Golub » n’est pas normalisé.',
+            discovery: 'Des phases seedées produisent un bruit harmonique reproductible plutôt qu’une trajectoire aléatoire libre.',
+            applications: 'Utilisée pour simuler du bruit organique, des textures et des signaux harmoniques.'
+        }
+    };
+
+    function getDocumentation(id) {
+        return documentations[id] || {
+            history: 'Documentation historique non disponible.',
+            discovery: 'Aucune découverte documentée.',
+            applications: 'Applications à documenter.'
+        };
+    }
+
     function getFormula(id) {
         return formulas[id] || '';
     }
@@ -491,5 +602,5 @@
         return model.sample(parameters, safeResolution);
     }
 
-    return { models, getModel, getFormula, parameterDefaults, normalizeParameters, sampleModel };
+    return { models, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
 }));
