@@ -520,9 +520,9 @@ section h2 {
 }
 
 #model-visualization {
-    margin: 0 0 1rem;
-    padding: 0 0 0.75rem;
-    border-bottom: 1px solid #e2e8f0;
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #e2e8f0;
 }
 
 #model-preview {

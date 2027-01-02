@@ -13,6 +13,7 @@ for (const model of models.models) {
     );
     assert.ok(model.variable, `${model.id} variable`);
     assert.ok(models.getFormula(model.id), `${model.id} formula`);
+    assert.ok(models.getParametricFormula(model.id), `${model.id} parametric formula`);
     const documentation = models.getDocumentation(model.id);
     assert.ok(documentation.history, `${model.id} history`);
     assert.ok(documentation.discovery, `${model.id} discovery`);
@@ -29,6 +30,13 @@ for (const model of models.models) {
         assert.notDeepEqual(overridden, baseline, `${model.id}.${definition.name} must affect the curve`);
     }
 }
+
+assert.match(models.getParametricFormula('astroid'), /cos³\(t\)/);
+assert.match(models.getParametricFormula('cardioid'), /x = r cos\(θ\)/);
+assert.match(models.getParametricFormula('catenary'), /x = t, y =/);
+assert.match(models.getParametricFormula('composite-sine'), /sin\(3t\)/);
+assert.match(models.getParametricFormula('harmonic-noise'), /sin\(nt/);
+assert.equal(models.getParametricFormula('unknown-model'), '');
 
 const cardioid = models.sampleModel('cardioid', {}, 128);
 assert.ok(Math.abs(cardioid[0].x - 2) < 1e-9);

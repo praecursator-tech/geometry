@@ -395,12 +395,43 @@ function getEngineValues(engine) {
 
 function substituteEquationParameters(formula, values) {
     let text = formula || '';
+    const functionNames = new Set([
+        'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'sqrt', 'abs',
+        'exp', 'floor', 'ceil', 'round', 'pow', 'cosh', 'sinh', 'tanh', 'max', 'min'
+    ]);
     Object.entries(values || {}).forEach(([name, value]) => {
-        const variants = new Set([name, name.replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3')]);
+        const asciiName = name.replace(/₁/g, '1').replace(/₂/g, '2').replace(/₃/g, '3');
+        const subscriptDigits = '₀₁₂₃₄₅₆₇₈₉';
+        const variants = new Set([
+            name,
+            asciiName,
+            asciiName.replace(/[0-9]/g, digit => subscriptDigits[Number(digit)])
+        ]);
+        const greekNames = { delta: 'δ', theta: 'θ', phi: 'φ', pi: 'π', lambda: 'λ', mu: 'μ', sigma: 'σ' };
+        if (greekNames[asciiName]) {
+            variants.add(greekNames[asciiName]);
+        }
         variants.forEach(variant => {
             const escaped = variant.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            const expression = new RegExp(`(^|[^A-Za-z0-9_])${escaped}(?=$|[^A-Za-z0-9_])`, 'g');
-            text = text.replace(expression, (match, prefix) => `${prefix}${formatNumber(Number(value))}`);
+            const expression = new RegExp(`(^|[^A-Za-z_])${escaped}(?=$|[^A-Za-z0-9_]|[txyθ])`, 'g');
+            text = text.replace(expression, (match, prefix, offset, whole) => {
+                const parameterStart = offset + prefix.length;
+                const beforeWord = (whole.slice(0, parameterStart).match(/([A-Za-z_]+)$/) || [])[1] || '';
+                const afterWord = (whole.slice(parameterStart + variant.length).match(/^[A-Za-z_]+/) || [])[0] || '';
+                if (functionNames.has(`${beforeWord}${variant}${afterWord}`)) {
+                    return match;
+                }
+                const numericValue = Number(value);
+                if (!Number.isFinite(numericValue)) {
+                    return match;
+                }
+                const numeric = formatNumber(numericValue);
+                const before = whole.slice(0, parameterStart).trimEnd();
+                const wrapped = /\d$/.test(before) || (numericValue < 0 && /[-+]$/.test(before))
+                    ? `(${numeric})`
+                    : numeric;
+                return `${prefix}${wrapped}`;
+            });
         });
     });
     return text;
@@ -798,12 +829,17 @@ function updateModelVisualization(model = null, values = null) {
     }
     const currentValues = values || getSelectedModelParameters();
     drawPointsIcon(canvas, window.GeometryModels.sampleModel(selectedModel.id, currentValues, 500));
-    const formula = window.GeometryModels.getFormula(selectedModel.id)
+    const sourceFormula = window.GeometryModels.getFormula(selectedModel.id)
         || (selectedModel.equation && selectedModel.equation.tex.join(', '))
         || '';
+    const parametricFormula = window.GeometryModels.getParametricFormula(selectedModel.id);
+    const formula = parametricFormula || sourceFormula;
+    const equationLabel = parametricFormula
+        ? 'Équation paramétrique'
+        : selectedModel.variable === 'x, y' ? 'Équation implicite' : 'Équation du modèle';
     equationElement.textContent = formula
-        ? `Équation avec les paramètres actuels : ${formatMath(substituteEquationParameters(formula, currentValues))}`
-        : 'Aucune équation affichée sur cette fiche.';
+        ? `${selectedModel.name} — ${equationLabel} avec les paramètres actuels : ${formatMath(substituteEquationParameters(formula, currentValues))}`
+        : `${selectedModel.name} — aucune équation paramétrique disponible sur cette fiche.`;
     panel.hidden = false;
 }
 
@@ -826,7 +862,9 @@ function selectModel(id, parameters = null, elementId = null) {
     variable.textContent = `Variable liée : ${model.variable}`;
     const formulaReminder = document.createElement('span');
     formulaReminder.className = 'model-formula-reminder';
-    formulaReminder.textContent = formatMath(window.GeometryModels.getFormula(model.id));
+    formulaReminder.textContent = formatMath(
+        window.GeometryModels.getParametricFormula(model.id) || window.GeometryModels.getFormula(model.id)
+    );
     variable.appendChild(formulaReminder);
     const fields = document.createElement('div');
     fields.className = 'model-parameter-fields';
@@ -928,7 +966,7 @@ function addSelectedModel() {
         parameters,
         points,
         variable: model.variable,
-        description: window.GeometryModels.getFormula(model.id)
+        description: window.GeometryModels.getParametricFormula(model.id) || window.GeometryModels.getFormula(model.id)
     });
     state.elements.push(element);
     updateElementsList();
