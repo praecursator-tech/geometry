@@ -51,13 +51,11 @@ section h2 {
     gap: 0.5rem;
 }
 
-#formula-input label,
-#calculator > label {
+#formula-input label {
     font-weight: bold;
 }
 
-#formula-input input,
-#calculator-display {
+#formula-input input {
     width: 100%;
     padding: 0.6rem;
     border: 1px solid #cbd5e1;
@@ -65,8 +63,7 @@ section h2 {
     font-size: 1rem;
 }
 
-#formula-input input:focus,
-#calculator-display:focus {
+#formula-input input:focus {
     outline: 2px solid #93c5fd;
     outline-offset: 1px;
 }
@@ -214,9 +211,12 @@ section h2 {
     color: #991b1b;
 }
 
-#calculator {
-    max-width: 1200px;
-    margin: 0 auto 2rem;
+#formula-keypad {
+    margin-top: 1rem;
+}
+
+#formula-keypad[hidden] {
+    display: none;
 }
 
 .calculator-header {
@@ -226,7 +226,8 @@ section h2 {
     gap: 1rem;
 }
 
-.calculator-header h2 {
+.calculator-header h3 {
+    color: #2c3e50;
     border-bottom: none;
     margin-bottom: 0.5rem;
 }
@@ -234,12 +235,6 @@ section h2 {
 .calculator-header span {
     color: #718096;
     font-size: 0.85rem;
-}
-
-#calculator-display {
-    margin-top: 0.35rem;
-    font-family: 'Courier New', monospace;
-    font-size: 1.2rem;
 }
 
 #calculator-result {
@@ -258,6 +253,7 @@ section h2 {
 #calculator-keypad button {
     min-height: 42px;
     padding: 0.4rem;
+    font-size: 0.85rem;
 }
 
 #calculator-keypad button[data-action='clear'] {
@@ -278,11 +274,6 @@ section h2 {
 @media (max-width: 768px) {
     main {
         grid-template-columns: 1fr;
-    }
-
-    #calculator {
-        margin-right: 1rem;
-        margin-left: 1rem;
     }
 
     .calculator-header {

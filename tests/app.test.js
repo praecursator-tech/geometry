@@ -20,6 +20,10 @@ const context2d = new Proxy({}, {
 function createInput(value = '') {
     return {
         value,
+        attributes: {},
+        setAttribute(name, value) {
+            this.attributes[name] = value;
+        },
         selectionStart: value.length,
         selectionEnd: value.length,
         focus() {},
@@ -56,7 +60,7 @@ function createElement() {
 }
 
 const elements = {
-    'calculator-display': createInput(),
+    'formula-keypad': { hidden: true },
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -75,6 +79,12 @@ vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
 app.state.canvas = { width: 800, height: 600 };
 app.state.ctx = context2d;
+
+const index = fs.readFileSync(`${__dirname}/../index.html`, 'utf8');
+assert.match(index, /<div id="formula-keypad"[^>]*hidden>/);
+assert.ok(index.includes('aria-controls="formula-keypad"'));
+assert.ok(!index.includes('id="calculator-display"'));
+assert.ok(!index.includes('<section id="calculator"'));
 
 const functionElement = app.parseFormula('sin(x)');
 assert.equal(functionElement.type, 'function');
@@ -127,7 +137,7 @@ assert.equal(app.state.originX, 425);
 assert.equal(app.state.originY, 290);
 app.resetView();
 
-const display = elements['calculator-display'];
+const display = elements.formula;
 const result = elements['calculator-result'];
 app.handleCalculatorAction('clear');
 for (const token of ['2', '+', '3', '*', '4']) {
@@ -151,5 +161,13 @@ app.handleCalculatorAction('clear');
 app.insertIntoCalculator('x');
 app.evaluateCalculator();
 assert.match(result.textContent, /Tracer/);
+
+const keypad = elements['formula-keypad'];
+app.showCalculator();
+assert.equal(keypad.hidden, false);
+assert.equal(display.attributes['aria-expanded'], 'true');
+app.handleCalculatorAction('close');
+assert.equal(keypad.hidden, true);
+assert.equal(display.attributes['aria-expanded'], 'false');
 
 console.log('Canvas, formula and calculator tests passed');
