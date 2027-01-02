@@ -5,6 +5,7 @@ const expressions = require('../js/expression.js');
 const models = require('../js/models.js');
 const macTutor = require('../js/mactutor.js');
 const macTutorModels = require('../js/mactutor-models.js');
+const curveEngines = require('../js/engines.js');
 
 const operations = [];
 const context2d = new Proxy({}, {
@@ -108,6 +109,9 @@ const elements = {
     'model-documentation': { hidden: true },
     'documentation-content': createList(),
     'model-gallery': createList(),
+    'gallery-view-genre': createElement('button'),
+    'gallery-view-name': createElement('button'),
+    'name-index': Object.assign(createList(), { hidden: true }),
     'model-filters': createList(),
     'model-gallery-count': { textContent: '' },
     'model-gallery-empty': { hidden: true },
@@ -124,7 +128,7 @@ const document = {
     },
     createElement
 };
-const browserWindow = { GeometryExpression: expressions, GeometryModels: models, GeometryMacTutor: macTutor, GeometryMacTutorModels: macTutorModels };
+const browserWindow = { GeometryExpression: expressions, GeometryModels: models, GeometryMacTutor: macTutor, GeometryMacTutorModels: macTutorModels, GeometryCurveEngines: curveEngines };
 const context = vm.createContext({ window: browserWindow, document, console });
 vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
@@ -138,9 +142,13 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=14'));
-assert.ok(index.includes('js/mactutor.js?v=14'));
-assert.ok(index.includes('js/mactutor-models.js?v=14'));
+assert.ok(index.includes('js/models.js?v=15'));
+assert.ok(index.includes('js/mactutor.js?v=15'));
+assert.ok(index.includes('js/mactutor-models.js?v=15'));
+assert.ok(index.includes('js/engines.js?v=15'));
+assert.ok(index.includes('id="gallery-view-genre"'));
+assert.ok(index.includes('id="gallery-view-name"'));
+assert.ok(index.includes('id="name-index"'));
 assert.ok(!index.includes('id="mactutor-catalog"'));
 assert.ok(!index.includes('id="mactutor-grid"'));
 assert.ok(index.includes('id="model-filters"'));
@@ -285,6 +293,23 @@ document.querySelector = selector => {
     return null;
 };
 app.initializeModelGallery();
+assert.equal(elements['model-gallery'].children.length, 7);
+assert.match(elements['model-gallery-count'].textContent, /7 moteurs · 63 presets MacTutor · 20 modèles interactifs/);
+assert.equal(elements['name-index'].hidden, true);
+let animationCallback = null;
+context.requestAnimationFrame = callback => {
+    animationCallback = callback;
+    return 1;
+};
+app.animateEngine(curveEngines.getEngine('A'));
+assert.equal(typeof animationCallback, 'function');
+animationCallback(0);
+assert.ok(app.state.enginePreview.points.some(Boolean));
+app.state.enginePreview = null;
+app.setGalleryView('name');
+assert.equal(elements['name-index'].hidden, false);
+assert.equal(elements['name-index'].children[1].children.length, 63);
+assert.equal(elements['model-filters'].hidden, false);
 assert.equal(elements['model-filters'].children.length, 4);
 assert.equal(elements['model-gallery'].children.length, 72);
 assert.match(elements['model-gallery-count'].textContent, /83 modèles traçables · 63 variantes MacTutor/);

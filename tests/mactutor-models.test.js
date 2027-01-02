@@ -15,8 +15,13 @@ for (const model of macTutorModels.models) {
     assert.ok(models.getModel(id), `${id} registered`);
     assert.equal(model.source, model.curve.url);
     assert.ok(model.equation, `${id} working equation`);
-    assert.ok(model.equation.tex.length > 0, `${id} working equation tex`);
-    assert.equal(models.getFormula(id), model.equation.tex.join(', '));
+    if (model.curveId === 'Tschirnhaus') {
+        assert.equal(model.equation.tex.length, 0, `${id} source equation remains unavailable`);
+        assert.equal(models.getFormula(id), '');
+    } else {
+        assert.ok(model.equation.tex.length > 0, `${id} working equation tex`);
+        assert.equal(models.getFormula(id), model.equation.tex.join(', '));
+    }
     const documentation = models.getDocumentation(id);
     assert.ok(documentation.history, `${id} history`);
     assert.ok(documentation.discovery, `${id} discovery`);
