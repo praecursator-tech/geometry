@@ -213,7 +213,8 @@ function addSelectedModel() {
         modelId: model.id,
         parameters,
         points,
-        variable: model.variable
+        variable: model.variable,
+        description: window.GeometryModels.getFormula(model.id)
     });
     state.elements.push(element);
     updateElementsList();
@@ -390,6 +391,10 @@ function parseNumericArgument(expression) {
     return value;
 }
 
+function getElementLabel(element) {
+    return element.description ? `${element.formula} — ${element.description}` : element.formula;
+}
+
 function updateElementsList() {
     const elementsList = document.getElementById('elements');
     elementsList.replaceChildren();
@@ -403,12 +408,12 @@ function updateElementsList() {
     state.elements.forEach(element => {
         const item = document.createElement('li');
         const label = document.createElement('span');
-        label.textContent = element.formula;
+        label.textContent = getElementLabel(element);
         label.style.color = element.color;
         const deleteButton = document.createElement('button');
         deleteButton.type = 'button';
         deleteButton.textContent = '×';
-        deleteButton.setAttribute('aria-label', `Supprimer ${element.formula}`);
+        deleteButton.setAttribute('aria-label', `Supprimer ${getElementLabel(element)}`);
         deleteButton.addEventListener('click', () => removeElement(element.id));
         item.append(label, deleteButton);
         elementsList.appendChild(item);
@@ -870,7 +875,8 @@ window.GeometryApp = {
     showCalculator,
     hideCalculator,
     selectModel,
-    addSelectedModel
+    addSelectedModel,
+    getElementLabel
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

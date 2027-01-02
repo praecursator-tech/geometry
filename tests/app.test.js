@@ -88,10 +88,15 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=6'));
+assert.ok(index.includes('js/models.js?v=7'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
 assert.ok(index.includes('            </div>\n            <div id="model-gallery-section">'));
+assert.equal(
+    app.getElementLabel({ formula: 'Cardioïde', description: 'r = a(1 + cos θ)' }),
+    'Cardioïde — r = a(1 + cos θ)'
+);
+assert.equal(app.getElementLabel({ formula: 'sin(x)' }), 'sin(x)');
 
 const functionElement = app.parseFormula('sin(x)');
 assert.equal(functionElement.type, 'function');

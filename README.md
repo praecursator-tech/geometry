@@ -18,6 +18,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Galerie de 20 modèles 2D indépendants du clavier, avec icônes et paramètres modifiables
+- La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
 - Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
@@ -74,7 +75,7 @@ Les modèles 14 et 15 utilisent respectivement leur version paramétrique modul�
 
 ## Cache
 
-Les assets sont référencés avec `?v=6`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=7`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
