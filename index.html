@@ -7,7 +7,7 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=16">
+    <link rel="stylesheet" href="css/style.css?v=17">
 </head>
 <body>
     <header>
@@ -108,6 +108,14 @@
             </div>
             <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
             <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
+            <div id="model-visualization" role="region" aria-labelledby="model-visualization-title" hidden>
+                <div class="documentation-header">
+                    <h3 id="model-visualization-title">Aperçu du modèle</h3>
+                    <button type="button" id="close-model-visualization" class="documentation-close" aria-label="Fermer l’aperçu du modèle">×</button>
+                </div>
+                <canvas id="model-preview" width="480" height="260" aria-label="Aperçu de la courbe du modèle avec les paramètres actuels"></canvas>
+                <p id="model-effective-equation"></p>
+            </div>
             <div id="model-documentation" role="region" aria-labelledby="documentation-title" hidden>
                 <div class="documentation-header">
                     <h3 id="documentation-title">Documentation du modèle</h3>
@@ -127,20 +135,21 @@
         <h2>Exemples</h2>
         <ul>
             <li><code>sin(x)</code> — fonction</li>
-            <li><code>x^2 - 4</code> — fonction</li>
+            <li><code>x² − 4</code> — fonction</li>
             <li><code>y = 2x + 1</code> — droite</li>
             <li><code>x = y</code> — droite y = x</li>
             <li><code>(3, 4)</code> — point</li>
             <li><code>cercle(0, 0, 5)</code> — cercle</li>
             <li><code>x = 3</code> — droite verticale</li>
         </ul>
+        <p class="site-copyright">© Praecursator - Tristan Mermoud — Vibe Coding</p>
     </footer>
 
-    <script src="js/expression.js?v=16"></script>
-    <script src="js/models.js?v=16"></script>
-    <script src="js/mactutor.js?v=16"></script>
-    <script src="js/mactutor-models.js?v=16"></script>
-    <script src="js/engines.js?v=16"></script>
-    <script src="js/app.js?v=16"></script>
+    <script src="js/expression.js?v=17"></script>
+    <script src="js/models.js?v=17"></script>
+    <script src="js/mactutor.js?v=17"></script>
+    <script src="js/mactutor-models.js?v=17"></script>
+    <script src="js/engines.js?v=17"></script>
+    <script src="js/app.js?v=17"></script>
 </body>
 </html>

@@ -108,6 +108,10 @@ const elements = {
     'model-gallery-section': { hidden: false },
     'model-documentation': { hidden: true },
     'documentation-content': createList(),
+    'model-visualization': Object.assign(createList(), { hidden: true }),
+    'model-preview': Object.assign(createElement('canvas'), { width: 480, height: 260 }),
+    'model-effective-equation': { textContent: '' },
+    'close-model-visualization': createElement('button'),
     'model-gallery': createList(),
     'gallery-view-genre': createElement('button'),
     'gallery-view-name': createElement('button'),
@@ -142,10 +146,10 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
-assert.ok(index.includes('js/models.js?v=16'));
-assert.ok(index.includes('js/mactutor.js?v=16'));
-assert.ok(index.includes('js/mactutor-models.js?v=16'));
-assert.ok(index.includes('js/engines.js?v=16'));
+assert.ok(index.includes('js/models.js?v=17'));
+assert.ok(index.includes('js/mactutor.js?v=17'));
+assert.ok(index.includes('js/mactutor-models.js?v=17'));
+assert.ok(index.includes('js/engines.js?v=17'));
 assert.ok(index.includes('id="gallery-view-genre"'));
 assert.ok(index.includes('id="gallery-view-name"'));
 assert.ok(index.includes('id="name-index"'));
@@ -156,6 +160,10 @@ assert.ok(index.includes('CC BY-SA 4.0'));
 assert.ok(index.includes('id="model-gallery"'));
 assert.ok(index.includes('id="model-parameters"'));
 assert.ok(index.includes('id="model-documentation"'));
+assert.ok(index.includes('id="model-visualization"'));
+assert.ok(index.includes('id="model-preview"'));
+assert.ok(index.includes('id="model-effective-equation"'));
+assert.ok(index.includes('© Praecursator - Tristan Mermoud — Vibe Coding'));
 assert.ok(index.includes('class="calculator-close"'));
 assert.ok(index.includes('id="close-documentation"'));
 assert.ok(index.includes('            </div>\n            <div id="model-gallery-section">'));
@@ -164,6 +172,10 @@ assert.equal(
     'Cardioïde — r = a(1 + cos θ)'
 );
 assert.equal(app.getElementLabel({ formula: 'sin(x)' }), 'sin(x)');
+assert.equal(app.formatMath('x^2 + y^{3}'), 'x² + y³');
+assert.equal(app.formatMath('x^(2/3) + y^{2/3}'), 'x²⁄³ + y²⁄³');
+assert.equal(app.formatMath('\\\\frac{x^2}{a^2}'), '(x²/a²)');
+assert.equal(app.substituteEquationParameters('x^2/a^2', { a: 2 }), 'x^2/2^2');
 const slider = app.createParameterSlider({ name: 'delta', min: -Math.PI, max: Math.PI, step: 0.1 }, 0, () => {}, () => {});
 assert.equal(slider.input.type, 'range');
 assert.equal(slider.input.min, -Math.PI);
@@ -290,6 +302,26 @@ document.querySelector = selector => {
     if (match) {
         return document.querySelectorAll('.model-card').find(card => card.dataset.modelId === match[1]) || null;
     }
+    const engineEquationMatch = selector.match(/^\[data-engine-equation="(.+)"\]$/);
+    const enginePreviewMatch = selector.match(/^canvas\[data-engine-preview="(.+)"\]$/);
+    const engineCardMatch = selector.match(/^details\[data-engine-id="(.+)"\]$/);
+    const expected = engineEquationMatch ? 'engineEquation' : enginePreviewMatch ? 'enginePreview' : engineCardMatch ? 'engineId' : null;
+    const expectedValue = engineEquationMatch?.[1] || enginePreviewMatch?.[1] || engineCardMatch?.[1];
+    if (expected) {
+        let found = null;
+        const visit = node => {
+            if (!node || found) {
+                return;
+            }
+            if (node.dataset && node.dataset[expected] === expectedValue) {
+                found = node;
+                return;
+            }
+            (node.children || []).forEach(visit);
+        };
+        visit(elements['model-gallery']);
+        return found;
+    }
     return null;
 };
 app.initializeModelGallery();
@@ -303,7 +335,7 @@ engineA.open = false;
 engineA.listeners.toggle();
 engineE.open = true;
 engineE.listeners.toggle();
-const hyperbolaButton = engineE.children[1].children[3].children.find(button => button.textContent === 'Hyperbola');
+const hyperbolaButton = engineE.children[1].children[4].children.find(button => button.textContent === 'Hyperbola');
 assert.ok(hyperbolaButton);
 hyperbolaButton.listeners.click();
 assert.equal(engineCard('E'), engineE);
@@ -311,6 +343,8 @@ assert.equal(engineCard('E').open, true);
 assert.equal(engineCard('A').open, false);
 assert.equal(app.state.enginePreset.E, 'mactutor-Hyperbola');
 assert.equal(app.state.selectedModelId, 'mactutor-Hyperbola');
+assert.match(engineE.children[1].children[1].textContent, /Équation tracée/);
+assert.ok(!engineE.children[1].children[1].textContent.includes('^2'));
 let animationCallback = null;
 context.requestAnimationFrame = callback => {
     animationCallback = callback;
@@ -323,19 +357,31 @@ assert.ok(app.state.enginePreview.points.some(Boolean));
 app.state.enginePreview = null;
 app.setGalleryView('name');
 assert.equal(elements['name-index'].hidden, false);
-assert.equal(elements['name-index'].children[1].children.length, 63);
+assert.equal(elements['name-index'].children[1].children.length, 83);
 assert.equal(elements['model-filters'].hidden, false);
 assert.equal(elements['model-filters'].children.length, 4);
-assert.equal(elements['model-gallery'].children.length, 72);
-assert.match(elements['model-gallery-count'].textContent, /83 modèles traçables · 63 variantes MacTutor/);
-assert.equal(elements['model-gallery'].children.filter(child => child.className === 'model-tree').length, 11);
-const astroidTree = elements['model-gallery'].children.find(tree => tree.className === 'model-tree' && tree.children[0].children[1]?.textContent === 'Astroïde');
-assert.equal(astroidTree.children[1].children.length, 2);
-assert.equal(elements['model-gallery'].children[20].children[1].href, macTutorModels.models.find(model => !model.engineId).source);
+assert.equal(elements['model-gallery'].children.length, 0);
+assert.equal(elements['model-gallery'].hidden, true);
+assert.match(elements['model-gallery-count'].textContent, /83 fonctions affichées · 83 fonctions au total/);
+assert.ok(elements['name-index'].children[1].children.some(item => item.children.some(child => child.className === 'name-index-formula' && child.textContent.includes('²'))));
+assert.equal(elements['model-gallery'].children.filter(child => child.className === 'model-tree').length, 0);
+const hyperbolaIndexEntry = curveEngines.getFunctionIndex().find(entry => entry.id === 'mactutor-Hyperbola');
+const hyperbolaIndexItem = elements['name-index'].children[1].children
+    .find(item => item.children[0].textContent.startsWith(hyperbolaIndexEntry.name));
+hyperbolaIndexItem.children[0].listeners.click();
+assert.equal(app.state.galleryView, 'genre');
+assert.equal(app.state.engineOpen.E, true);
+assert.equal(app.state.enginePreset.E, 'mactutor-Hyperbola');
+assert.equal(app.state.selectedModelId, 'mactutor-Hyperbola');
+assert.equal(elements['model-gallery'].hidden, false);
+app.setGalleryView('name');
 app.selectMacTutorModel('Circle');
 assert.equal(app.state.selectedModelId, 'mactutor-Circle');
 assert.equal(elements['model-parameters'].hidden, false);
 assert.ok(elements['model-parameters'].children.length >= 5);
+assert.equal(elements['model-visualization'].hidden, false);
+assert.match(elements['model-effective-equation'].textContent, /Équation avec les paramètres actuels/);
+assert.ok(!elements['model-effective-equation'].textContent.includes('^2'));
 const equationPanel = elements['model-parameters'].children.find(child => child.className === 'mactutor-equations');
 assert.equal(equationPanel.children.length, 1);
 assert.equal(equationPanel.children[0].children.filter(child => child.tagName === 'CODE').length, 1);
@@ -349,8 +395,9 @@ const cartesianCheckbox = elements['model-filters'].children
     .find(child => child.type === 'checkbox' && child.value === 'cartesian');
 cartesianCheckbox.checked = false;
 app.renderModelGallery();
-assert.ok(elements['model-gallery'].children.length < 72);
-assert.ok(elements['model-gallery'].children.length >= 20);
+assert.ok(elements['name-index'].children[1].children.length < 83);
+assert.ok(elements['name-index'].children[1].children.length >= 20);
+assert.equal(elements['model-gallery'].children.length, 0);
 elements['model-filters'].children
     .flatMap(label => label.children)
     .filter(child => child.type === 'checkbox')
@@ -358,11 +405,9 @@ elements['model-filters'].children
         checkbox.checked = false;
     });
 app.renderModelGallery();
-assert.equal(elements['model-gallery'].children.length, 20);
-assert.equal(elements['model-gallery-empty'].hidden, false);
-assert.ok(elements['model-gallery'].children
-    .filter(child => child.className === 'model-tree')
-    .every(tree => tree.children[1].children.length === 1));
+assert.equal(elements['name-index'].children[1].children.length, 20);
+assert.equal(elements['model-gallery-empty'].hidden, true);
+assert.equal(elements['model-gallery'].children.length, 0);
 
 operations.length = 0;
 app.state.elements = [{

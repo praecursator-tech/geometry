@@ -273,6 +273,25 @@
         };
     });
 
+    const allFunctionIds = [...presetApi.models.map(model => model.id), ...registry.models.map(model => model.id)];
+    const mappedFunctionIds = new Set(engines.flatMap(engine => engine.presets.map(preset => preset.id)));
+    const unmappedFunctions = allFunctionIds.filter(id => !mappedFunctionIds.has(id));
+    if (unmappedFunctions.length) {
+        const presets = unmappedFunctions.map(id => {
+            const model = registry.getModel(id);
+            return { id, name: model.name, model };
+        });
+        engines.push({
+            id: 'H',
+            name: 'Autres / expérimentaux',
+            description: 'Fonctions non rattachées aux moteurs A à G.',
+            variable: 'x, y',
+            parameters: collectParameters(presets),
+            presets,
+            sample: null
+        });
+    }
+
     const primaryEngineByCurve = {};
     engines.forEach(engine => {
         engine.presets.forEach(preset => {
@@ -287,6 +306,14 @@
         'mactutor-Lemniscate': 'D',
         'mactutor-Limacon': 'G',
         'mactutor-Pursuit': 'F'
+    });
+    const primaryEngineByFunction = {};
+    engines.forEach(engine => {
+        engine.presets.forEach(preset => {
+            if (!primaryEngineByFunction[preset.id]) {
+                primaryEngineByFunction[preset.id] = engine.id;
+            }
+        });
     });
 
     function getEngine(id) {
@@ -338,6 +365,52 @@
         });
     }
 
+    function getGenericEquation(engineId, values) {
+        if (engineId === 'A') {
+            if (values.mode >= 1.5) {
+                return 'x = r(t − sin(t)), y = r(1 − cos(t))';
+            }
+            const sign = values.mode >= 0.5 ? '+' : '−';
+            const secondSign = values.mode >= 0.5 ? '−' : '+';
+            return `x = (R ${sign} r)cos(t) ${secondSign} d cos(((R ${sign} r)/r)t), y = (R ${sign} r)sin(t) − d sin(((R ${sign} r)/r)t)`;
+        }
+        if (engineId === 'B') {
+            const equations = [
+                'r = aθ',
+                'r = a exp(θ cot b)',
+                'r = a√θ',
+                'r = a/θ',
+                'r = a/√θ',
+                'r = a sin(θ)/θ',
+                'rᵖ = aᵖ cos(pθ)'
+            ];
+            return equations[Math.round(values.shape)] || equations[0];
+        }
+        if (engineId === 'G') {
+            const shape = Math.round(values.shape);
+            if (shape === 1) {
+                return 'r = a sin(nθ)';
+            }
+            if (shape === 2) {
+                return 'r = b + 2a cos(θ)';
+            }
+            return 'x = a sin(nt + δ), y = b sin(t)';
+        }
+        return '';
+    }
+
+    function getEngineEquation(engineId, presetId = null, values = {}) {
+        const engine = getEngine(engineId);
+        if (!engine) {
+            return '';
+        }
+        const preset = presetId ? getPreset(engineId, presetId) : engine.presets[0];
+        if (preset && (!Object.keys(values).length || hasDefaultParameters(engineId, preset.id, values))) {
+            return registry.getFormula(preset.id) || getGenericEquation(engineId, values);
+        }
+        return getGenericEquation(engineId, values) || (preset ? registry.getFormula(preset.id) : '');
+    }
+
     function sampleEngine(engineId, values = {}, resolution = 720, presetId = null) {
         const engine = getEngine(engineId);
         if (!engine) {
@@ -377,21 +450,33 @@
         return values;
     }
 
+    function makeIndexEntry(model) {
+        const engineId = primaryEngineByCurve[model.id] || primaryEngineByFunction[model.id];
+        const engine = getEngine(engineId);
+        const memberships = engines.filter(item => item.presets.some(preset => preset.id === model.id)).map(item => item.id);
+        return {
+            id: model.id,
+            name: model.name,
+            engineId,
+            engineName: engine ? engine.name : '',
+            memberships,
+            source: model.source || null,
+            license: model.curve ? 'CC BY-SA 4.0' : '© Praecursator - Tristan Mermoud',
+            kind: model.curve ? 'mactutor' : 'interactive',
+            family: model.equation ? model.equation.family : null
+        };
+    }
+
+    function sortIndex(entries) {
+        return entries.sort((first, second) => first.name.localeCompare(second.name, 'fr'));
+    }
+
     function getNameIndex() {
-        return presetApi.models.map(model => {
-            const engineId = primaryEngineByCurve[model.id];
-            const engine = getEngine(engineId);
-            const memberships = engines.filter(item => item.presets.some(preset => preset.id === model.id)).map(item => item.id);
-            return {
-                id: model.id,
-                name: model.name,
-                engineId,
-                engineName: engine ? engine.name : '',
-                memberships,
-                source: model.source,
-                license: 'CC BY-SA 4.0'
-            };
-        }).sort((first, second) => first.name.localeCompare(second.name, 'fr'));
+        return sortIndex(presetApi.models.map(makeIndexEntry));
+    }
+
+    function getFunctionIndex() {
+        return sortIndex([...presetApi.models, ...registry.models].map(makeIndexEntry));
     }
 
     return {
@@ -401,9 +486,12 @@
         getPresetParameters,
         sampleEngine,
         sampleEnginePreset,
+        getEngineEquation,
         interpolateParameters,
         getNameIndex,
+        getFunctionIndex,
         primaryEngineByCurve,
+        uncoveredFunctions: allFunctionIds.filter(id => !engines.some(engine => engine.presets.some(preset => preset.id === id))),
         stats: { engines: engines.length, macTutorPresets: presetApi.models.length, interactiveModels: registry.models.length }
     };
 }));

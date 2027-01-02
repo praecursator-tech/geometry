@@ -17,9 +17,10 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
-- Vue par genre : 7 moteurs génériques avec curseurs, aperçus et presets repliables ; vue par nom : index alphabétique des 63 courbes MacTutor
+- Vue par genre : 7 moteurs génériques avec curseurs, équations tracées, aperçus et presets repliables ; vue par nom : index alphabétique unique des 83 fonctions, sans galerie dupliquée
 - 63 presets MacTutor et 20 modèles interactifs restent traçables, soit 83 fonctions uniques ; une équation de travail est affichée par preset lorsqu’elle est disponible dans la source
 - Transitions animées par interpolation des paramètres sur les moteurs A, B et G, avec les échantillonneurs de référence par défaut
+- Un aperçu refermable sous le canevas visualise le modèle sélectionné et affiche son équation avec les paramètres actuels
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -74,9 +75,9 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, la vue **Par genre** présente les 7 moteurs génériques avec leurs curseurs, leur aperçu et leurs presets repliables. La vue **Par nom** fournit un index alphabétique des 63 courbes MacTutor : chaque entrée indique son moteur, ses paramètres et son lien MacTutor sous CC BY-SA 4.0. Choisissez un preset, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle** ou **Tracer le preset**. Les moteurs A, B et G proposent aussi **Animer la transition** pour interpoler visuellement les paramètres. Les 11 doublons de fonctions restent regroupés dans des arbres dans la vue par nom. Vous pouvez cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre sous le canevas et se referme avec la croix rouge.
+Dans la galerie **Modèles 2D**, la vue **Par genre** présente les 7 moteurs génériques avec leurs curseurs, l’équation tracée, leur aperçu et leurs presets repliables. La vue **Par nom** fournit un index alphabétique unique des 83 fonctions : chaque entrée indique son moteur, ses paramètres et, pour MacTutor, son lien sous CC BY-SA 4.0. Choisir une entrée ouvre directement le moteur et le preset correspondants. Choisissez un preset, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle** ou **Tracer le preset**. Les moteurs A, B et G proposent aussi **Animer la transition** pour interpoler visuellement les paramètres. Vous pouvez cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; son aperçu, son équation effective et sa documentation historique s’ouvrent sous le canevas et se referment avec la croix rouge.
 
-Décompte vérifiable : 7 moteurs, 63 presets MacTutor et 20 modèles interactifs, soit 83 fonctions uniques traçables. La vue par nom affiche 72 nœuds de galerie (20 modèles d’origine + 52 presets MacTutor indépendants), les 11 autres variantes étant imbriquées dans les arbres. La fiche Tschirnhaus’s Cubic reste sans équation affichée, conformément à sa page source.
+Décompte vérifiable : 7 moteurs, 63 presets MacTutor et 20 modèles interactifs, soit 83 fonctions uniques traçables. La vue par nom est uniquement un index de ces 83 fonctions et ne duplique pas la galerie par moteurs. La fiche Tschirnhaus’s Cubic reste sans équation affichée, conformément à sa page source.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -86,11 +87,13 @@ Les modèles 14 et 15 utilisent respectivement leur version paramétrique modul�
 
 ## Copyright / Source
 
+© Praecursator - Tristan Mermoud — Vibe Coding.
+
 Les équations et les noms des courbes MacTutor de la galerie sont issus de [MacTutor History of Mathematics — Famous Curves Index](https://mathshistory.st-andrews.ac.uk/Curves/), University of St Andrews. Le site indique une licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) sauf mention contraire ; consultez ses [informations de copyright](https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/). Les classifications, les descriptions et cette interface sont originales. Les images du site ne sont pas reproduites.
 
 ## Cache
 
-Les assets sont référencés avec `?v=16`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=17`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 

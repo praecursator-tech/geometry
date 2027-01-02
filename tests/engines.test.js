@@ -55,6 +55,20 @@ const astroid = nameIndex.find(entry => entry.id === 'mactutor-Astroid');
 assert.equal(astroid.engineId, 'A');
 assert.equal(engines.getPresetParameters('A', astroid.id).R / engines.getPresetParameters('A', astroid.id).r, 4);
 
+const functionIndex = engines.getFunctionIndex();
+assert.equal(functionIndex.length, 83);
+assert.equal(new Set(functionIndex.map(entry => entry.id)).size, 83);
+assert.deepEqual(engines.uncoveredFunctions, []);
+for (const entry of functionIndex) {
+    assert.ok(entry.engineId, `${entry.id} function engine`);
+    assert.ok(entry.memberships.includes(entry.engineId), `${entry.id} function membership`);
+    assert.ok(['mactutor', 'interactive'].includes(entry.kind));
+}
+assert.equal(functionIndex.filter(entry => entry.kind === 'mactutor').length, 63);
+assert.equal(functionIndex.filter(entry => entry.kind === 'interactive').length, 20);
+assert.match(engines.getEngineEquation('E', 'mactutor-Hyperbola'), /x.*y/);
+assert.match(engines.getEngineEquation('A', 'mactutor-Astroid'), /cos|sin/);
+
 for (const engineId of ['A', 'B', 'G']) {
     const engine = engines.getEngine(engineId);
     const first = engine.presets[0].id;
