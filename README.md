@@ -15,7 +15,8 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Droites verticales : `x = 3`
 - Plan cartésien avec grille adaptive, axes gradués et gestion des discontinuités
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
-- Calculatrice avancée avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
+- Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
+- Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
 - Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
@@ -29,6 +30,7 @@ Les angles des fonctions trigonométriques sont en radians. Utilisez le point co
 | `sin(x)` | Courbe de sinus |
 | `x^2 - 4` | Parabole |
 | `y = 2x + 1` | Droite de pente 2 |
+| `x = y` | Même droite que `y = x` |
 | `(3, 4)` | Point en (3, 4) |
 | `cercle(0, 0, 5)` | Cercle centré à l’origine, rayon 5 |
 | `x^2 + y^2 = 25` | Cercle à l’origine, rayon 5 |
@@ -55,7 +57,7 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 
 ## Utilisation
 
-Ouvrez `index.html` dans un navigateur. Saisissez une fonction dans le champ principal ou utilisez le clavier de la calculatrice, puis cliquez sur **Tracer / Ajouter**.
+Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élément** pour ouvrir le clavier, saisissez une fonction ou utilisez les boutons, puis cliquez sur **Tracer / Ajouter**.
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
@@ -63,7 +65,7 @@ Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez
 
 ## Cache
 
-Les assets sont référencés avec `?v=2`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=4`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 

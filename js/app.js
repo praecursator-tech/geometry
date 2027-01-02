@@ -5,8 +5,8 @@ const state = {
     scale: 50,
     minScale: 5,
     maxScale: 500,
-    originX: 400,
-    originY: 300,
+    originX: 500,
+    originY: 350,
     nextId: 1,
     isPanning: false,
     lastPointer: null
@@ -27,8 +27,7 @@ function initializeApp() {
 function setupEventListeners() {
     const addButton = document.getElementById('add-btn');
     const formulaInput = document.getElementById('formula');
-    const calculator = document.getElementById('calculator');
-    const calculatorDisplay = document.getElementById('calculator-display');
+    const calculator = document.getElementById('formula-keypad');
     const canvas = state.canvas;
     const zoomInButton = document.getElementById('zoom-in');
     const zoomOutButton = document.getElementById('zoom-out');
@@ -41,12 +40,8 @@ function setupEventListeners() {
             addFormula();
         }
     });
-    calculatorDisplay.addEventListener('keydown', event => {
-        if (event.key === 'Enter') {
-            event.preventDefault();
-            evaluateCalculator();
-        }
-    });
+    formulaInput.addEventListener('click', showCalculator);
+    formulaInput.addEventListener('focus', showCalculator);
     calculator.addEventListener('click', event => {
         const button = event.target.closest('button');
         if (!button) {
@@ -73,6 +68,24 @@ function setupEventListeners() {
     if (resetViewButton) {
         resetViewButton.addEventListener('click', resetView);
     }
+}
+
+function showCalculator() {
+    const panel = document.getElementById('formula-keypad');
+    if (!panel) {
+        return;
+    }
+    panel.hidden = false;
+    document.getElementById('formula').setAttribute('aria-expanded', 'true');
+}
+
+function hideCalculator() {
+    const panel = document.getElementById('formula-keypad');
+    if (!panel) {
+        return;
+    }
+    panel.hidden = true;
+    document.getElementById('formula').setAttribute('aria-expanded', 'false');
 }
 
 function addFormula() {
@@ -153,6 +166,16 @@ function parseFormula(formula) {
             cx: 0,
             cy: 0,
             r: Math.sqrt(radiusSquared)
+        });
+    }
+
+    const inverseIdentityMatch = source.match(/^x\s*=\s*y$/i);
+    if (inverseIdentityMatch) {
+        const compiled = window.GeometryExpression.compile('x');
+        return createElement('function', source, {
+            expression: 'x',
+            evaluate: compiled.evaluate,
+            hasVariable: compiled.hasVariable
         });
     }
 
@@ -570,7 +593,7 @@ function drawFunction(ctx, element) {
 }
 
 function insertIntoCalculator(token) {
-    const display = document.getElementById('calculator-display');
+    const display = document.getElementById('formula');
     const start = display.selectionStart === null ? display.value.length : display.selectionStart;
     const end = display.selectionEnd === null ? start : display.selectionEnd;
     display.value = display.value.slice(0, start) + token + display.value.slice(end);
@@ -581,8 +604,12 @@ function insertIntoCalculator(token) {
 }
 
 function handleCalculatorAction(action) {
-    const display = document.getElementById('calculator-display');
+    const display = document.getElementById('formula');
     const result = document.getElementById('calculator-result');
+    if (action === 'close') {
+        hideCalculator();
+        return;
+    }
     if (action === 'clear') {
         display.value = '';
         result.textContent = '';
@@ -608,8 +635,6 @@ function handleCalculatorAction(action) {
         return;
     }
     if (action === 'plot') {
-        const formulaInput = document.getElementById('formula');
-        formulaInput.value = display.value;
         result.textContent = '';
         if (addFormula()) {
             result.textContent = 'Élément ajouté au canevas.';
@@ -618,7 +643,7 @@ function handleCalculatorAction(action) {
 }
 
 function evaluateCalculator() {
-    const display = document.getElementById('calculator-display');
+    const display = document.getElementById('formula');
     const result = document.getElementById('calculator-result');
     try {
         const compiled = window.GeometryExpression.compile(display.value);
@@ -654,7 +679,9 @@ window.GeometryApp = {
     insertIntoCalculator,
     panBy,
     zoomAt,
-    resetView
+    resetView,
+    showCalculator,
+    hideCalculator
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {

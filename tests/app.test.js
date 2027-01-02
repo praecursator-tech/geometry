@@ -20,6 +20,10 @@ const context2d = new Proxy({}, {
 function createInput(value = '') {
     return {
         value,
+        attributes: {},
+        setAttribute(name, value) {
+            this.attributes[name] = value;
+        },
         selectionStart: value.length,
         selectionEnd: value.length,
         focus() {},
@@ -56,7 +60,7 @@ function createElement() {
 }
 
 const elements = {
-    'calculator-display': createInput(),
+    'formula-keypad': { hidden: true },
     'calculator-result': { textContent: '' },
     formula: createInput(),
     'form-error': { textContent: '' },
@@ -73,8 +77,16 @@ const browserWindow = { GeometryExpression: expressions };
 const context = vm.createContext({ window: browserWindow, document, console });
 vm.runInContext(fs.readFileSync(`${__dirname}/../js/app.js`, 'utf8'), context);
 const app = browserWindow.GeometryApp;
-app.state.canvas = { width: 800, height: 600 };
+app.state.canvas = { width: 1000, height: 700 };
 app.state.ctx = context2d;
+
+const index = fs.readFileSync(`${__dirname}/../index.html`, 'utf8');
+assert.match(index, /<div id="formula-keypad"[^>]*hidden>/);
+assert.ok(index.includes('aria-controls="formula-keypad"'));
+assert.ok(!index.includes('id="calculator-display"'));
+assert.ok(!index.includes('<section id="calculator"'));
+assert.ok(index.includes('<footer id="examples"'));
+assert.ok(index.includes('width="1000" height="700"'));
 
 const functionElement = app.parseFormula('sin(x)');
 assert.equal(functionElement.type, 'function');
@@ -83,6 +95,14 @@ assert.ok(Math.abs(functionElement.evaluate(0)) < 1e-9);
 const lineElement = app.parseFormula('y = 2x + 1');
 assert.equal(lineElement.type, 'function');
 assert.equal(lineElement.evaluate(3), 7);
+
+const identityElement = app.parseFormula('x = y');
+assert.equal(identityElement.type, 'function');
+assert.equal(identityElement.evaluate(3), 3);
+
+const directIdentityElement = app.parseFormula('y = x');
+assert.equal(directIdentityElement.type, 'function');
+assert.equal(directIdentityElement.evaluate(3), 3);
 
 const pointElement = app.parseFormula('(3, 4)');
 assert.equal(pointElement.type, 'point');
@@ -108,18 +128,18 @@ assert.throws(() => app.parseFormula('x^2 + y^2 = -1'));
 
 app.zoomAt(2, { x: 0, y: 0 });
 assert.equal(app.state.scale, 100);
-assert.equal(app.state.originX, 800);
-assert.equal(app.state.originY, 600);
+assert.equal(app.state.originX, 1000);
+assert.equal(app.state.originY, 700);
 app.resetView();
 assert.equal(app.state.scale, 50);
-assert.equal(app.state.originX, 400);
-assert.equal(app.state.originY, 300);
+assert.equal(app.state.originX, 500);
+assert.equal(app.state.originY, 350);
 app.panBy(25, -10);
-assert.equal(app.state.originX, 425);
-assert.equal(app.state.originY, 290);
+assert.equal(app.state.originX, 525);
+assert.equal(app.state.originY, 340);
 app.resetView();
 
-const display = elements['calculator-display'];
+const display = elements.formula;
 const result = elements['calculator-result'];
 app.handleCalculatorAction('clear');
 for (const token of ['2', '+', '3', '*', '4']) {
@@ -143,5 +163,13 @@ app.handleCalculatorAction('clear');
 app.insertIntoCalculator('x');
 app.evaluateCalculator();
 assert.match(result.textContent, /Tracer/);
+
+const keypad = elements['formula-keypad'];
+app.showCalculator();
+assert.equal(keypad.hidden, false);
+assert.equal(display.attributes['aria-expanded'], 'true');
+app.handleCalculatorAction('close');
+assert.equal(keypad.hidden, true);
+assert.equal(display.attributes['aria-expanded'], 'false');
 
 console.log('Canvas, formula and calculator tests passed');
