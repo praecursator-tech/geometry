@@ -8,6 +8,7 @@ const state = {
     originX: 500,
     originY: 350,
     nextId: 1,
+    selectedModelId: null,
     isPanning: false,
     lastPointer: null
 };
@@ -20,6 +21,7 @@ function initializeApp() {
     state.canvas = document.getElementById('geometry-canvas');
     state.ctx = state.canvas.getContext('2d');
     setupEventListeners();
+    initializeModelGallery();
     updateElementsList();
     drawCanvas();
 }
@@ -67,6 +69,158 @@ function setupEventListeners() {
     }
     if (resetViewButton) {
         resetViewButton.addEventListener('click', resetView);
+    }
+}
+
+function initializeModelGallery() {
+    const gallery = document.getElementById('model-gallery');
+    if (!gallery || !window.GeometryModels) {
+        return;
+    }
+    gallery.replaceChildren();
+    window.GeometryModels.models.forEach(model => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'model-card';
+        card.dataset.modelId = model.id;
+        const icon = document.createElement('canvas');
+        icon.width = 64;
+        icon.height = 64;
+        icon.className = 'model-icon';
+        const name = document.createElement('span');
+        name.textContent = model.name;
+        const category = document.createElement('small');
+        category.textContent = model.category;
+        card.append(icon, name, category);
+        card.addEventListener('click', () => selectModel(model.id));
+        gallery.appendChild(card);
+        drawModelIcon(icon, model);
+    });
+}
+
+function drawModelIcon(canvas, model, overrides = {}) {
+    const context = canvas.getContext('2d');
+    const points = window.GeometryModels.sampleModel(model.id, overrides, 180);
+    const finitePoints = points.filter(Boolean);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    if (!finitePoints.length) {
+        return;
+    }
+    const xs = finitePoints.map(point => point.x);
+    const ys = finitePoints.map(point => point.y);
+    const minX = Math.min(...xs);
+    const maxX = Math.max(...xs);
+    const minY = Math.min(...ys);
+    const maxY = Math.max(...ys);
+    const spanX = Math.max(maxX - minX, 1e-6);
+    const spanY = Math.max(maxY - minY, 1e-6);
+    const scale = Math.min((canvas.width - 8) / spanX, (canvas.height - 8) / spanY);
+    const xOffset = (canvas.width - spanX * scale) / 2;
+    const yOffset = (canvas.height - spanY * scale) / 2;
+    context.strokeStyle = '#2563eb';
+    context.lineWidth = 1.5;
+    context.beginPath();
+    let previous = false;
+    points.forEach(point => {
+        if (!point) {
+            previous = false;
+            return;
+        }
+        const x = xOffset + (point.x - minX) * scale;
+        const y = canvas.height - yOffset - (point.y - minY) * scale;
+        if (previous) {
+            context.lineTo(x, y);
+        } else {
+            context.moveTo(x, y);
+        }
+        previous = true;
+    });
+    context.stroke();
+}
+
+function selectModel(id) {
+    const model = window.GeometryModels.getModel(id);
+    if (!model) {
+        return;
+    }
+    state.selectedModelId = id;
+    document.querySelectorAll('.model-card').forEach(card => {
+        card.classList.toggle('selected', card.dataset.modelId === id);
+    });
+    const container = document.getElementById('model-parameters');
+    container.replaceChildren();
+    container.hidden = false;
+    const title = document.createElement('h4');
+    title.textContent = model.name;
+    const variable = document.createElement('p');
+    variable.className = 'model-variable';
+    variable.textContent = `Variable liée : ${model.variable}`;
+    const fields = document.createElement('div');
+    fields.className = 'model-parameter-fields';
+    model.parameters.forEach(definition => {
+        const label = document.createElement('label');
+        label.textContent = definition.label;
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.name = definition.name;
+        input.value = definition.value;
+        input.min = definition.min;
+        input.max = definition.max;
+        input.step = definition.step;
+        input.addEventListener('input', updateSelectedModelIcon);
+        label.appendChild(input);
+        fields.appendChild(label);
+    });
+    const actions = document.createElement('div');
+    actions.className = 'calculator-actions';
+    const addButton = document.createElement('button');
+    addButton.type = 'button';
+    addButton.textContent = 'Tracer le modèle';
+    addButton.addEventListener('click', addSelectedModel);
+    actions.appendChild(addButton);
+    container.append(title, variable, fields, actions);
+    updateSelectedModelIcon();
+}
+
+function getSelectedModelParameters() {
+    const values = {};
+    document.querySelectorAll('#model-parameters input[name]').forEach(input => {
+        values[input.name] = Number(input.value);
+    });
+    return values;
+}
+
+function updateSelectedModelIcon() {
+    if (!state.selectedModelId) {
+        return;
+    }
+    const card = document.querySelector(`.model-card[data-model-id="${state.selectedModelId}"]`);
+    if (!card) {
+        return;
+    }
+    const model = window.GeometryModels.getModel(state.selectedModelId);
+    drawModelIcon(card.querySelector('canvas'), model, getSelectedModelParameters());
+}
+
+function addSelectedModel() {
+    const model = window.GeometryModels.getModel(state.selectedModelId);
+    if (!model) {
+        return;
+    }
+    const parameters = getSelectedModelParameters();
+    const points = window.GeometryModels.sampleModel(model.id, parameters, 1200);
+    const element = createElement('model', model.name, {
+        modelId: model.id,
+        parameters,
+        points,
+        variable: model.variable
+    });
+    state.elements.push(element);
+    updateElementsList();
+    drawCanvas();
+    const result = document.getElementById('calculator-result');
+    if (result) {
+        result.textContent = 'Modèle ajouté au canevas.';
     }
 }
 
@@ -514,6 +668,9 @@ function drawElement(ctx, element) {
         case 'function':
             drawFunction(ctx, element);
             break;
+        case 'model':
+            drawModel(ctx, element);
+            break;
     }
 }
 
@@ -588,6 +745,36 @@ function drawFunction(ctx, element) {
         }
         previous = { x: pixelX, y: pixelY };
     }
+    ctx.stroke();
+    ctx.restore();
+}
+
+function drawModel(ctx, element) {
+    const maximumJump = state.canvas.height * 2;
+    let previous = null;
+    ctx.save();
+    ctx.strokeStyle = element.color;
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.beginPath();
+    element.points.forEach(point => {
+        if (!point) {
+            previous = null;
+            return;
+        }
+        const x = toCanvasX(point.x);
+        const y = toCanvasY(point.y);
+        if (!Number.isFinite(x) || !Number.isFinite(y)) {
+            previous = null;
+            return;
+        }
+        if (previous && Math.abs(x - previous.x) <= state.canvas.width * 2 && Math.abs(y - previous.y) <= maximumJump) {
+            ctx.lineTo(x, y);
+        } else {
+            ctx.moveTo(x, y);
+        }
+        previous = { x, y };
+    });
     ctx.stroke();
     ctx.restore();
 }
@@ -681,7 +868,9 @@ window.GeometryApp = {
     zoomAt,
     resetView,
     showCalculator,
-    hideCalculator
+    hideCalculator,
+    selectModel,
+    addSelectedModel
 };
 
 if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
