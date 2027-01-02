@@ -17,8 +17,8 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
-- Galerie de 20 modèles 2D indépendants du clavier, avec icônes et curseurs de paramètres de la borne minimale à la borne maximale
-- Catalogue MacTutor de 63 courbes et 87 blocs d’équations, avec familles, cases à cocher de filtrage et liens sources
+- Galerie unifiée de 20 modèles 2D interactifs et 63 courbes de référence MacTutor, avec icônes, filtres par famille et liens sources
+- Les équations MacTutor (87 blocs, 88 expressions) s’affichent dans le panneau du modèle sélectionné, sans interface de catalogue séparée
 - La rubrique Éléments affiche le nom et la formule mathématique de chaque modèle, et permet de cliquer sur un modèle pour modifier ses paramètres
 - Un panneau refermable sous le canevas raconte l’histoire, la découverte et les premières applications de chaque modèle
 - Liste des éléments avec suppression individuelle
@@ -51,9 +51,9 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 │   └── style.css        # Styles
 ├── js/
 │   ├── expression.js    # Parseur et évaluateur d’expressions
-│   ├── models.js        # Échantillonneurs des 20 modèles 2D
-│   ├── mactutor.js      # Catalogue MacTutor et familles d’équations
-│   └── app.js           # Canevas, galeries et interactions
+│   ├── models.js        # Échantillonneurs des 20 modèles 2D interactifs
+│   ├── mactutor.js      # Courbes MacTutor intégrées à la galerie et familles d’équations
+│   └── app.js           # Canevas, galerie unifiée et interactions
 ├── tests/
 │   ├── expression.test.js
 │   ├── models.test.js
@@ -69,7 +69,7 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
-Dans la galerie **Modèles 2D**, choisissez un modèle, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
+Dans la galerie **Modèles 2D**, choisissez un modèle interactif, ajustez ses curseurs de la borne minimale — parfois négative — à la borne maximale, puis cliquez sur **Tracer le modèle**. Les cases à cocher filtrent les courbes MacTutor par famille cartésienne, paramétrique, polaire ou autre ; les modèles interactifs restent visibles. Sélectionner une courbe MacTutor ouvre ses équations et son lien source dans le panneau du modèle, sans la présenter comme un modèle interactif. Vous pouvez aussi cliquer sur un modèle dans **Éléments** pour modifier ses paramètres sans le dupliquer ; sa documentation historique s’ouvre alors sous le canevas et se referme avec la croix rouge. La galerie reste accessible lorsque le clavier est fermé avec la croix rouge.
 
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
 
@@ -79,11 +79,11 @@ Les modèles 14 et 15 utilisent respectivement leur version paramétrique modul�
 
 ## Copyright / Source
 
-Les équations et les noms des courbes du catalogue MacTutor sont issus de [MacTutor History of Mathematics — Famous Curves Index](https://mathshistory.st-andrews.ac.uk/Curves/), University of St Andrews. Le site indique une licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) sauf mention contraire ; consultez ses [informations de copyright](https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/). Les classifications, les descriptions et cette interface sont originales. Les images du site ne sont pas reproduites.
+Les équations et les noms des courbes MacTutor de la galerie sont issus de [MacTutor History of Mathematics — Famous Curves Index](https://mathshistory.st-andrews.ac.uk/Curves/), University of St Andrews. Le site indique une licence [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) sauf mention contraire ; consultez ses [informations de copyright](https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/). Les classifications, les descriptions et cette interface sont originales. Les images du site ne sont pas reproduites.
 
 ## Cache
 
-Les assets sont référencés avec `?v=10`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=11`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
