@@ -29,6 +29,7 @@ Les angles des fonctions trigonométriques sont en radians. Utilisez le point co
 | `sin(x)` | Courbe de sinus |
 | `x^2 - 4` | Parabole |
 | `y = 2x + 1` | Droite de pente 2 |
+| `x = y` | Même droite que `y = x` |
 | `(3, 4)` | Point en (3, 4) |
 | `cercle(0, 0, 5)` | Cercle centré à l’origine, rayon 5 |
 | `x^2 + y^2 = 25` | Cercle à l’origine, rayon 5 |

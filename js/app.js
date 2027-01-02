@@ -156,6 +156,16 @@ function parseFormula(formula) {
         });
     }
 
+    const inverseIdentityMatch = source.match(/^x\s*=\s*y$/i);
+    if (inverseIdentityMatch) {
+        const compiled = window.GeometryExpression.compile('x');
+        return createElement('function', source, {
+            expression: 'x',
+            evaluate: compiled.evaluate,
+            hasVariable: compiled.hasVariable
+        });
+    }
+
     const verticalLineMatch = source.match(/^x\s*=\s*(.+)$/i);
     if (verticalLineMatch) {
         return createElement('vline', source, {

@@ -84,6 +84,14 @@ const lineElement = app.parseFormula('y = 2x + 1');
 assert.equal(lineElement.type, 'function');
 assert.equal(lineElement.evaluate(3), 7);
 
+const identityElement = app.parseFormula('x = y');
+assert.equal(identityElement.type, 'function');
+assert.equal(identityElement.evaluate(3), 3);
+
+const directIdentityElement = app.parseFormula('y = x');
+assert.equal(directIdentityElement.type, 'function');
+assert.equal(directIdentityElement.evaluate(3), 3);
+
 const pointElement = app.parseFormula('(3, 4)');
 assert.equal(pointElement.type, 'point');
 assert.equal(pointElement.x, 3);
