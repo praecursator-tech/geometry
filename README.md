@@ -17,6 +17,7 @@ Application web sans dépendance permettant de tracer des fonctions mathématiqu
 - Zoom à la molette ou avec les boutons, déplacement à la souris ou au tactile et recentrage
 - Interface réorganisée avec les éléments à gauche, un canevas agrandi et les exemples en pied de page
 - Clavier de calculatrice intégré au champ de saisie, ouvert au clic avec chiffres, opérateurs, parenthèses, puissances, fonctions trigonométriques, logarithmes, racines et constantes
+- Galerie de 20 modèles 2D avec icônes et paramètres modifiables
 - Liste des éléments avec suppression individuelle
 - Parseur d’expressions sans `eval`
 - Rechargement sans vidage de cache grâce aux assets versionnés et au service worker
@@ -47,9 +48,11 @@ Le parseur accepte également la multiplication implicite (`2x`, `2(x + 1)`), le
 │   └── style.css        # Styles
 ├── js/
 │   ├── expression.js    # Parseur et évaluateur d’expressions
-│   └── app.js           # Canevas et interactions
+│   ├── models.js        # Échantillonneurs des 20 modèles 2D
+│   └── app.js           # Canevas, galerie et interactions
 ├── tests/
 │   ├── expression.test.js
+│   ├── models.test.js
 │   ├── app.test.js
 │   └── cache.test.js
 └── README.md
@@ -61,17 +64,25 @@ Ouvrez `index.html` dans un navigateur. Cliquez sur le champ **Fonction/élémen
 
 Le bouton **Calculer** évalue une expression numérique. Une expression contenant `x` doit être tracée avec **Tracer / Ajouter**.
 
+Sous le clavier, choisissez un modèle 2D, ajustez ses paramètres puis cliquez sur **Tracer le modèle**. La variable liée au modèle est indiquée au-dessus des champs de paramètres.
+
 Dans le plan cartésien, faites glisser le canevas pour vous déplacer, utilisez la molette pour zoomer autour du pointeur ou cliquez sur **Recentrer** pour restaurer la vue initiale.
+
+## Modèles 2D
+
+Les modèles 14 et 15 utilisent respectivement leur version paramétrique modulée et leur version de Bézier composite 2D. La clothoïde est calculée par intégration numérique. Le modèle 20 utilise des phases déterministes issues du paramètre `seed` et des amplitudes `amplitude / n`.
 
 ## Cache
 
-Les assets sont référencés avec `?v=4`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
+Les assets sont référencés avec `?v=5`. Le service worker revalide les ressources auprès du serveur à chaque rechargement et utilise le cache uniquement comme repli hors ligne. Pour une nouvelle version, incrémentez la version des assets dans `index.html` et `CACHE_NAME` dans `sw.js`.
 
 ## Tests
 
 ```bash
 node tests/expression.test.js
+node tests/models.test.js
 node tests/app.test.js
 node tests/cache.test.js
+node --check js/models.js
 node --check sw.js
 ```

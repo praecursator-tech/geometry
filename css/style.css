@@ -294,6 +294,101 @@ section h2 {
     margin-top: 0.75rem;
 }
 
+#model-gallery-section {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+    border-top: 1px solid #ecf0f1;
+}
+
+#model-gallery-section h4 {
+    margin-bottom: 0.5rem;
+    color: #2c3e50;
+    font-size: 0.9rem;
+}
+
+#model-gallery {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    max-height: 320px;
+    overflow-y: auto;
+}
+
+.model-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.4rem;
+    background: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #2c3e50;
+    font-size: 0.75rem;
+    text-align: center;
+}
+
+.model-card:hover,
+.model-card.selected {
+    border-color: #3498db;
+    background: #eff6ff;
+}
+
+.model-card:focus-visible {
+    outline: 2px solid #1d4ed8;
+    outline-offset: 2px;
+}
+
+.model-icon {
+    width: 56px;
+    height: 56px;
+}
+
+.model-card small {
+    color: #718096;
+    font-size: 0.65rem;
+}
+
+#model-parameters {
+    margin-top: 0.75rem;
+}
+
+#model-parameters[hidden] {
+    display: none;
+}
+
+#model-parameters h4 {
+    margin-bottom: 0.25rem;
+    color: #2c3e50;
+}
+
+.model-variable {
+    margin-bottom: 0.5rem;
+    color: #718096;
+    font-size: 0.75rem;
+}
+
+.model-parameter-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.4rem;
+}
+
+.model-parameter-fields label {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    font-size: 0.75rem;
+}
+
+.model-parameter-fields input {
+    width: 100%;
+    padding: 0.3rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 4px;
+}
+
 @media (max-width: 768px) {
     main {
         grid-template-columns: 1fr;

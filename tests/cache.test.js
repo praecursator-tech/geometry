@@ -4,8 +4,8 @@ const fs = require('node:fs');
 const index = fs.readFileSync(`${__dirname}/../index.html`, 'utf8');
 const worker = fs.readFileSync(`${__dirname}/../sw.js`, 'utf8');
 
-for (const asset of ['css/style.css', 'js/expression.js', 'js/app.js']) {
-    assert.ok(index.includes(`${asset}?v=4`), `${asset} must be versioned`);
+for (const asset of ['css/style.css', 'js/expression.js', 'js/models.js', 'js/app.js']) {
+    assert.ok(index.includes(`${asset}?v=5`), `${asset} must be versioned`);
 }
 assert.match(index, /Cache-Control" content="no-cache, no-store, must-revalidate"/);
 assert.match(worker, /cache: 'no-cache'/);

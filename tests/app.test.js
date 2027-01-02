@@ -87,6 +87,9 @@ assert.ok(!index.includes('id="calculator-display"'));
 assert.ok(!index.includes('<section id="calculator"'));
 assert.ok(index.includes('<footer id="examples"'));
 assert.ok(index.includes('width="1000" height="700"'));
+assert.ok(index.includes('js/models.js?v=5'));
+assert.ok(index.includes('id="model-gallery"'));
+assert.ok(index.includes('id="model-parameters"'));
 
 const functionElement = app.parseFormula('sin(x)');
 assert.equal(functionElement.type, 'function');
@@ -171,5 +174,16 @@ assert.equal(display.attributes['aria-expanded'], 'true');
 app.handleCalculatorAction('close');
 assert.equal(keypad.hidden, true);
 assert.equal(display.attributes['aria-expanded'], 'false');
+
+operations.length = 0;
+app.state.elements = [{
+    id: 999,
+    type: 'model',
+    formula: 'Test model',
+    color: '#2563eb',
+    points: [{ x: 0, y: 0 }, { x: 1, y: 1 }, { x: 2, y: 0 }]
+}];
+app.drawCanvas();
+assert.ok(operations.some(operation => operation[0] === 'lineTo'));
 
 console.log('Canvas, formula and calculator tests passed');
