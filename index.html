@@ -7,11 +7,11 @@
     <meta http-equiv="Pragma" content="no-cache">
     <meta http-equiv="Expires" content="0">
     <title>Geometry - Modeliseur Géométrique</title>
-    <link rel="stylesheet" href="css/style.css?v=19">
+    <link rel="stylesheet" href="css/style.css?v=20">
 </head>
 <body>
     <header>
-        <h1>Geometry <span id="cache-version" class="cache-version">Cache v19</span></h1>
+        <h1>Geometry <span id="cache-version" class="cache-version">Cache v20</span></h1>
         <p>Modeliseur de fonctions et de figures géométriques</p>
     </header>
 
@@ -92,6 +92,14 @@
                 <div id="model-gallery"></div>
                 <p id="model-gallery-empty" hidden>Aucune courbe MacTutor ne correspond aux familles sélectionnées.</p>
                 <div id="model-parameters" hidden></div>
+                <div id="model-visualization" role="region" aria-labelledby="model-visualization-title" hidden>
+                    <div class="documentation-header">
+                        <h3 id="model-visualization-title">Aperçu du modèle</h3>
+                        <button type="button" id="close-model-visualization" class="documentation-close" aria-label="Fermer l’aperçu du modèle">×</button>
+                    </div>
+                    <canvas id="model-preview" width="480" height="260" aria-label="Aperçu de la courbe du modèle avec les paramètres actuels"></canvas>
+                    <p id="model-effective-equation"></p>
+                </div>
                 <div class="catalog-copyright">
                     <p><strong>Copyright / Source :</strong> <a href="https://mathshistory.st-andrews.ac.uk/Curves/" target="_blank" rel="noopener noreferrer">MacTutor History of Mathematics — Famous Curves Index</a>, University of St Andrews. Textes du site sous <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>, sauf mention contraire. Les équations et les noms sont cités à titre de référence ; les classifications et cette interface sont originales.</p>
                     <p><a href="https://mathshistory.st-andrews.ac.uk/Miscellaneous/copyright/" target="_blank" rel="noopener noreferrer">Informations de copyright MacTutor</a>.</p>
@@ -105,14 +113,6 @@
                 <button type="button" id="zoom-in" aria-label="Zoomer">+</button>
                 <button type="button" id="zoom-out" aria-label="Dézoomer">−</button>
                 <button type="button" id="reset-view">Recentrer</button>
-            </div>
-            <div id="model-visualization" role="region" aria-labelledby="model-visualization-title" hidden>
-                <div class="documentation-header">
-                    <h3 id="model-visualization-title">Aperçu du modèle</h3>
-                    <button type="button" id="close-model-visualization" class="documentation-close" aria-label="Fermer l’aperçu du modèle">×</button>
-                </div>
-                <canvas id="model-preview" width="480" height="260" aria-label="Aperçu de la courbe du modèle avec les paramètres actuels"></canvas>
-                <p id="model-effective-equation"></p>
             </div>
             <canvas id="geometry-canvas" width="1000" height="700" aria-label="Plan cartésien euclidien. Faites glisser pour déplacer et utilisez la molette pour zoomer."></canvas>
             <p class="canvas-help">Glissez pour déplacer · molette pour zoomer</p>
@@ -145,11 +145,11 @@
         <p class="site-copyright">© Praecursator - Tristan Mermoud — Vibe Coding</p>
     </footer>
 
-    <script src="js/expression.js?v=19"></script>
-    <script src="js/models.js?v=19"></script>
-    <script src="js/mactutor.js?v=19"></script>
-    <script src="js/mactutor-models.js?v=19"></script>
-    <script src="js/engines.js?v=19"></script>
-    <script src="js/app.js?v=19"></script>
+    <script src="js/expression.js?v=20"></script>
+    <script src="js/models.js?v=20"></script>
+    <script src="js/mactutor.js?v=20"></script>
+    <script src="js/mactutor-models.js?v=20"></script>
+    <script src="js/engines.js?v=20"></script>
+    <script src="js/app.js?v=20"></script>
 </body>
 </html>

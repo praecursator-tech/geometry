@@ -465,6 +465,12 @@
         'harmonic-noise': 'y = Σ (amplitude/n) sin(nx + φₙ)'
     };
 
+    const parametricFormulas = {
+        'astroid': 'x = a cos³(t), y = a sin³(t)',
+        'superellipse': 'x = a sgn(cos t) |cos t|^(2/n), y = b sgn(sin t) |sin t|^(2/n)',
+        'clothoid': 'x = scale ∫₀^t cos(s²) ds, y = scale ∫₀^t sin(s²) ds'
+    };
+
     const documentations = {
         'lemniscate': {
             history: 'Courbe algébrique étudiée par Jacob Bernoulli vers 1694. Son nom vient du latin lemniscus, qui désigne un ruban.',
@@ -585,6 +591,52 @@
         return (model && model.formula) || (model && formulas[model.id]) || formulas[id] || '';
     }
 
+    function replaceVariable(formula, variable, replacement) {
+        const expression = new RegExp(`${variable}(?=$|[^A-Za-z0-9_])`, 'g');
+        const functionNames = new Set([
+            'sin', 'cos', 'tan', 'asin', 'acos', 'atan', 'ln', 'log', 'sqrt', 'abs',
+            'exp', 'floor', 'ceil', 'round', 'pow', 'cosh', 'sinh', 'tanh', 'max', 'min'
+        ]);
+        return formula.replace(expression, (match, offset, whole) => {
+            const before = whole.slice(0, offset);
+            const previousWord = (before.match(/([A-Za-z_]+)$/) || [])[1] || '';
+            return functionNames.has(previousWord) ? match : replacement;
+        });
+    }
+
+    function getParametricFormula(id) {
+        const model = getModel(id);
+        if (!model) {
+            return '';
+        }
+        if (model.parametricFormula) {
+            return model.parametricFormula;
+        }
+        if (parametricFormulas[model.id]) {
+            return parametricFormulas[model.id];
+        }
+        const formula = getFormula(id);
+        if (!formula) {
+            return '';
+        }
+        if (model.variable === 't') {
+            const hasCartesianPair = /(?:^|,\s*)x\s*=/.test(formula) && /(?:^|,\s*)y\s*=/.test(formula);
+            return hasCartesianPair || /P\s*\(\s*t\s*\)/.test(formula) ? formula : '';
+        }
+        if (model.variable === 'θ') {
+            return `x = r cos(θ), y = r sin(θ) ; ${formula}`;
+        }
+        if (model.variable === 'x' && /^\s*y\s*=/.test(formula)) {
+            const expression = formula.replace(/^\s*y\s*=\s*/, '');
+            return `x = t, y = ${replaceVariable(expression, 'x', 't')}`;
+        }
+        if (model.variable === 'y' && /^\s*x\s*=/.test(formula)) {
+            const expression = formula.replace(/^\s*x\s*=\s*/, '');
+            return `y = t, x = ${replaceVariable(expression, 'y', 't')}`;
+        }
+        return '';
+    }
+
     function getModel(id) {
         return models.find(model => model.id === id) || registeredModels.find(model => model.id === id);
     }
@@ -620,5 +672,5 @@
         return model.sample(parameters, safeResolution);
     }
 
-    return { models, registerModels, getModel, getFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
+    return { models, registerModels, getModel, getFormula, getParametricFormula, getDocumentation, parameterDefaults, normalizeParameters, sampleModel };
 }));

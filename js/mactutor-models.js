@@ -751,6 +751,26 @@
         Tricuspoid: 'deltoid'
     };
 
+    const specParametricFormulas = {
+        Epicycloid: 'x = (a + b) cos(t) − b cos((a/b + 1)t), y = (a + b) sin(t) − b sin((a/b + 1)t)',
+        Epitrochoid: 'x = (a + b) cos(t) − c cos((a/b + 1)t), y = (a + b) sin(t) − c sin((a/b + 1)t)',
+        Hypocycloid: 'x = (a − b) cos(t) + b cos((a/b − 1)t), y = (a − b) sin(t) − b sin((a/b − 1)t)',
+        Hypotrochoid: 'x = (a − b) cos(t) + c cos((a/b − 1)t), y = (a − b) sin(t) − c sin((a/b − 1)t)',
+        Lame: 'x = a sgn(cos t) |cos t|^(2/n), y = b sgn(sin t) |sin t|^(2/n)',
+        Plateau: 'x = a sin((m + n)t)/sin((m − n)t), y = 2a sin(mt) sin(nt)/sin((m − n)t)',
+        Talbots: 'x = (a² + f² sin²(t)) cos(t)/a, y = (a² − 2f² + f² sin²(t)) sin(t)/b'
+    };
+
+    function getSpecParametricFormula(curveId, spec) {
+        if (spec.variable !== 't') {
+            return '';
+        }
+        if (specParametricFormulas[curveId]) {
+            return specParametricFormulas[curveId];
+        }
+        return spec.formula.includes('x =') && spec.formula.includes('y =') ? spec.formula : '';
+    }
+
     const models = catalog.curves.map(curve => {
         const spec = specs[curve.id];
         if (!spec) {
@@ -766,6 +786,7 @@
             variable: spec.variable,
             parameters: spec.parameters,
             formula: equation.tex.join(', '),
+            parametricFormula: getSpecParametricFormula(curve.id, spec),
             equation,
             source: curve.url,
             curve,

@@ -66,6 +66,10 @@ for (const model of macTutorModels.models) {
     }
 }
 
+assert.match(models.getParametricFormula('mactutor-Astroid'), /cos³\(t\)/);
+assert.match(models.getParametricFormula('mactutor-Cardioid'), /x = r cos\(θ\)/);
+assert.equal(models.getParametricFormula('mactutor-Hyperbola'), '');
+assert.equal(models.getParametricFormula('mactutor-Tschirnhaus'), '');
 assert.ok(models.sampleModel('mactutor-Tschirnhaus', {}, 64).some(Boolean));
 assert.throws(() => models.sampleModel('mactutor-unknown'));
 assert.throws(() => models.sampleModel('mactutor-Bicorn', { unknown: 1 }));
